@@ -172,14 +172,25 @@ class CarlinkManager(
         private set
 
     /**
-     * Latest user-facing phase string handed to [setStatusText] ("Searching for box...",
+     * Latest user-facing phase string handed to [setStatus] ("Searching for box...",
      * "Streaming", "Reconnecting (2/5)...", ...). A pollable mirror of
      * [Callback.onStatusTextChanged] for observers that cannot own the single-slot [callback]
      * (the settings dashboard's SessionSnapshot). Written on whichever thread drives the state
      * machine and read on the main thread, so @Volatile like [currentPhoneType]/[currentWifi].
      */
-    @Volatile var statusText: String = ""
-        private set
+    // Stored as a string resource + args (not as text) so the dashboard re-translates it when
+    // the in-app language changes. Args of type [StatusRes] are resolved too.
+    @Volatile private var statusResId: Int = 0
+
+    @Volatile private var statusArgs: Array<out Any> = emptyArray()
+
+    val statusText: String
+        get() = statusResId.let { id -> if (id == 0) "" else resolveStatus(id, statusArgs) }
+
+    /** A status-text argument that is itself a translatable string. */
+    private class StatusRes(
+        @StringRes val id: Int,
+    )
 
     companion object {
         /**
@@ -983,7 +994,7 @@ class CarlinkManager(
             setupAbort = SetupAbort.NONE
 
             setState(State.CONNECTING)
-            setStatusText(localized(R.string.status_searching_box))
+            setStatus(R.string.status_searching_box)
             resetUnknownCounters()
 
             // Reset video renderer (only if initialized and codec is active).
@@ -1019,11 +1030,9 @@ class CarlinkManager(
                 usbManager.deviceList.values.joinToString(", ") {
                     "%04X:%04X %s".format(it.vendorId, it.productId, it.productName ?: "")
                 }
-            setStatusText(
-                localized(
-                    R.string.status_box_not_found,
-                    usbList.ifEmpty { localized(R.string.status_usb_none) },
-                ),
+            setStatus(
+                R.string.status_box_not_found,
+                if (usbList.isEmpty()) StatusRes(R.string.status_usb_none) else usbList,
             )
             return
         }
@@ -1031,7 +1040,7 @@ class CarlinkManager(
         log("Device found, opening")
         usbDevice = device
         connectedBoxName = device.productName ?: "Carlinkit"
-        setStatusText(localized(R.string.status_box_found_opening))
+        setStatus(R.string.status_box_found_opening)
 
         // AltVideo (USB 0x2C) gate — evaluated each session start (cheap; PlatformDetector
         // caches its codec scan per process). Both checks must pass:
@@ -1061,7 +1070,7 @@ class CarlinkManager(
         if (!device.openWithPermission()) {
             logError("Failed to open USB device", tag = Logger.Tags.USB)
             setState(State.DISCONNECTED)
-            setStatusText(localized(R.string.status_usb_permission_denied))
+            setStatus(R.string.status_usb_permission_denied)
             return
         }
         // openWithPermission can suspend up to 30 s on the permission dialog; a stop/release
@@ -1137,7 +1146,7 @@ class CarlinkManager(
         log("[INIT] Mode: ${adapterConfigPref.getInitializationInfo(currentVersionCode)}")
         log("[INIT] Audio mode: ${if (refreshedConfig.audioTransferMode) "BLUETOOTH" else "ADAPTER"}")
 
-        setStatusText(localized(R.string.status_initializing_box))
+        setStatus(R.string.status_initializing_box)
         val initSuccess = adapterDriver?.start(refreshedConfig, initMode.name, pendingChanges, actualSurfaceWidth, actualSurfaceHeight) ?: false
         // Teardown requested during the paced init sequence: skip the tail (targeted-connect
         // override, init bookkeeping, pair timer); finishSetup stops the driver it just started.
@@ -1150,9 +1159,9 @@ class CarlinkManager(
             pendingConnectTarget = null
             logInfo("[DEVICE_MGMT] Overriding auto-connect with targeted connect: $targetMac", tag = Logger.Tags.ADAPTR)
             adapterDriver?.overrideAutoConnectWithTarget(targetMac)
-            setStatusText(localized(R.string.status_connecting_device))
+            setStatus(R.string.status_connecting_device)
         } else {
-            setStatusText(localized(R.string.status_waiting_phone))
+            setStatus(R.string.status_waiting_phone)
         }
 
         // Mark first init completed, store version, and clear pending changes
@@ -1412,7 +1421,7 @@ class CarlinkManager(
      * (bulkTransfer, thread joins) that must never run on the main thread.
      */
     suspend fun restart() {
-        setStatusText(localized(R.string.status_restarting))
+        setStatus(R.string.status_restarting)
         withContext(Dispatchers.IO) { stop() }
         delay(2000)
         withContext(Dispatchers.IO) { start() }
@@ -1850,11 +1859,22 @@ class CarlinkManager(
         vararg args: Any,
     ): String = LanguagePreference.getString(context, id, *args)
 
-    private fun setStatusText(text: String) {
+    private fun resolveStatus(
+        @StringRes id: Int,
+        args: Array<out Any>,
+    ): String = localized(id, *args.map { if (it is StatusRes) localized(it.id) else it }.toTypedArray())
+
+    /** Sets the user-facing status by resource id; see [statusText]. */
+    private fun setStatus(
+        @StringRes id: Int,
+        vararg args: Any,
+    ) {
         // Released: the MediaSession is app-scope and shared with the replacement manager —
         // a straggler's status text must not overwrite its placeholder.
         if (released) return
-        statusText = text
+        statusArgs = args
+        statusResId = id
+        val text = resolveStatus(id, args)
         callback?.onStatusTextChanged(text)
         // Mirror status text to MediaSession placeholder so cluster, cardview, and
         // CarMediaApp surfaces all show the same user-facing state the main app UI
@@ -1864,7 +1884,7 @@ class CarlinkManager(
         //
         // Gate on state != STREAMING — once real CarPlay/AA track metadata is
         // flowing via processMediaMetadata → MediaSessionManager.publishMetadata,
-        // status text would clobber the live track title/artist. The setStatusText
+        // status text would clobber the live track title/artist. The setStatus
         // call sites during STREAMING (e.g. "Box not responding — reconnecting")
         // are state-recovery transitions where placeholder text is no longer
         // appropriate; the next state transition (back to CONNECTING) will rearm
@@ -2122,7 +2142,7 @@ class CarlinkManager(
                 }
 
                 setState(State.DEVICE_CONNECTED)
-                setStatusText(localized(R.string.status_phone_connected_starting))
+                setStatus(R.string.status_phone_connected_starting)
 
                 // AltVideo (0x2C) focus is driven by navigation state, NOT a blind post-PLUGGED
                 // timer: updateNaviVideoFocus() sends 508 (step 1) when NaviStatus→1 and 509 when
@@ -2140,7 +2160,7 @@ class CarlinkManager(
                         tag = Logger.Tags.ADAPTR,
                     )
                 } else {
-                    setStatusText(localized(R.string.status_phone_unplugged))
+                    setStatus(R.string.status_phone_unplugged)
                     scope.launch {
                         restart()
                     }
@@ -2156,7 +2176,7 @@ class CarlinkManager(
                     logInfo("Video streaming started (direct processing)", tag = Logger.Tags.VIDEO)
                     lastStreamingStartMs = System.currentTimeMillis()
                     setState(State.STREAMING)
-                    setStatusText(localized(R.string.status_streaming))
+                    setStatus(R.string.status_streaming)
 
                     if (currentPhoneType == PhoneType.ANDROID_AUTO) {
                         // AA needs one keyframe request at session start to stabilize video.
@@ -2204,20 +2224,20 @@ class CarlinkManager(
                     if (hadPriorSession && reconnectAttempts > 0) {
                         // Pattern B: adapter alive and scanning, but phone lost after a prior session.
                         // Adapter's wireless subsystem may be stuck.
-                        setStatusText(localized(R.string.status_box_scanning_phone_not_reconnecting))
+                        setStatus(R.string.status_box_scanning_phone_not_reconnecting)
                         logWarn(
                             "[ESCALATION] Pattern B: adapter scanning after prior session " +
                                 "(reconnect attempt $reconnectAttempts)",
                             tag = Logger.Tags.ADAPTR,
                         )
                     } else {
-                        setStatusText(localized(R.string.status_scanning_phone))
+                        setStatus(R.string.status_scanning_phone)
                     }
                     logDebug("[CMD] SCANNING_DEVICE", tag = Logger.Tags.ADAPTR)
                 } else if (message.command == CommandMapping.BT_CONNECTED ||
                     message.command == CommandMapping.DEVICE_FOUND
                 ) {
-                    setStatusText(localized(R.string.status_phone_found_connecting))
+                    setStatus(R.string.status_phone_found_connecting)
                     logDebug("[CMD] ${message.command.name}", tag = Logger.Tags.ADAPTR)
                 } else if (message.command == CommandMapping.REQUEST_NAVI_SCREEN_FOCUS) {
                     // Step 3 of the three-step 508 handshake: adapter sent 508 back in reply to
@@ -2377,7 +2397,7 @@ class CarlinkManager(
                         tag = Logger.Tags.ADAPTR,
                     )
                     negotiationRejected = true
-                    setStatusText(localized(R.string.status_phone_rejected_config))
+                    setStatus(R.string.status_phone_rejected_config)
                 } else if (message.phase == 0 && negotiationRejected) {
                     logDebug(
                         "[PHASE] Phase 0 after negotiation rejection — not restarting",
@@ -2388,7 +2408,7 @@ class CarlinkManager(
                         "[PHASE] Phase 0 during STREAMING — session terminated by adapter",
                         tag = Logger.Tags.ADAPTR,
                     )
-                    setStatusText(localized(R.string.status_session_terminated_restarting))
+                    setStatus(R.string.status_session_terminated_restarting)
                     scope.launch { restart() }
                 } else if (message.phase == 0) {
                     logDebug(
@@ -2396,7 +2416,7 @@ class CarlinkManager(
                         tag = Logger.Tags.ADAPTR,
                     )
                 } else if (message.phase == 7) {
-                    setStatusText(localized(R.string.status_phone_connecting))
+                    setStatus(R.string.status_phone_connecting)
                     logDebug("[PHASE] ${message.phase} (${message.phaseName})", tag = Logger.Tags.ADAPTR)
                 } else {
                     logDebug("[PHASE] ${message.phase} (${message.phaseName})", tag = Logger.Tags.ADAPTR)
@@ -3192,14 +3212,14 @@ class CarlinkManager(
             // Escalate status based on observed patterns
             if (consecutiveNoResponse >= 2) {
                 // Pattern A: adapter USB write dead — retrying won't help
-                setStatusText(localized(R.string.status_box_not_responding_reboot))
+                setStatus(R.string.status_box_not_responding_reboot)
                 logWarn("[ESCALATION] Pattern A: $consecutiveNoResponse consecutive no-response errors", tag = Logger.Tags.USB)
             } else if (shortLivedStreamingCount >= SHORT_SESSION_ESCALATION_COUNT) {
                 // Pattern C: sessions keep dying within seconds
-                setStatusText(localized(R.string.status_connection_unstable_reboot))
+                setStatus(R.string.status_connection_unstable_reboot)
                 logWarn("[ESCALATION] Pattern C: $shortLivedStreamingCount short-lived sessions", tag = Logger.Tags.USB)
             } else if (isNoResponse) {
-                setStatusText(localized(R.string.status_box_not_responding_reconnecting))
+                setStatus(R.string.status_box_not_responding_reconnecting)
             }
             scheduleReconnect()
         }
@@ -3243,11 +3263,11 @@ class CarlinkManager(
                 tag = Logger.Tags.USB,
             )
             val giveUpMessage = when {
-                consecutiveNoResponse >= 2 -> localized(R.string.status_box_not_responding_reboot)
+                consecutiveNoResponse >= 2 -> R.string.status_box_not_responding_reboot
                 shortLivedStreamingCount >= SHORT_SESSION_ESCALATION_COUNT ->
-                    localized(R.string.status_connection_unstable_reboot)
-                hadPriorSession -> localized(R.string.status_phone_not_reconnecting_reboot)
-                else -> localized(R.string.status_box_not_responding_replug)
+                    R.string.status_connection_unstable_reboot
+                hadPriorSession -> R.string.status_phone_not_reconnecting_reboot
+                else -> R.string.status_box_not_responding_replug
             }
             // After give-up: reconnectAttempts is reset to 0, but shortLivedStreamingCount
             // / consecutiveNoResponse are NOT reset. A user who manually taps reconnect
@@ -3255,7 +3275,7 @@ class CarlinkManager(
             // failure. Intentional so the escalation context survives the "give up" → "user
             // retries" boundary; but the UX can surprise.
             reconnectAttempts = 0
-            setStatusText(giveUpMessage)
+            setStatus(giveUpMessage)
             // Stop FGS since we're no longer attempting to reconnect
             CarlinkMediaBrowserService.stopConnectionForeground(context)
             return
@@ -3277,7 +3297,7 @@ class CarlinkManager(
             tag = Logger.Tags.USB,
         )
 
-        setStatusText(localized(R.string.status_reconnecting, reconnectAttempts, MAX_RECONNECT_ATTEMPTS))
+        setStatus(R.string.status_reconnecting, reconnectAttempts, MAX_RECONNECT_ATTEMPTS)
 
         reconnectJob =
             scope.launch {

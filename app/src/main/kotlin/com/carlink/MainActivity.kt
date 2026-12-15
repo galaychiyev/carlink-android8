@@ -99,6 +99,12 @@ import java.nio.ByteOrder
  */
 @Suppress("TooManyFunctions")
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** The live instance, for [UsbAttachActivity]; null when the app UI is not running. */
+        @Volatile
+        internal var current: java.lang.ref.WeakReference<MainActivity>? = null
+    }
+
     // Nullable to prevent UninitializedPropertyAccessException if Activity
     // is destroyed before initialization completes (e.g., low memory kill)
     private var carlinkManager: CarlinkManager? = null
@@ -216,6 +222,7 @@ class MainActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        current = java.lang.ref.WeakReference(this)
         super.onCreate(savedInstanceState)
 
         // Enable edge-to-edge display
@@ -353,6 +360,17 @@ class MainActivity : ComponentActivity() {
         // The "bring back" REORDER_TO_FRONT intent from launchCarAppActivity()
         // also arrives here (singleTop) — must NOT re-trigger the launch cycle.
         if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) {
+            onUsbAttached()
+        }
+    }
+
+    /**
+     * Adapter (re)attached. Called from [UsbAttachActivity] WITHOUT bringing this activity to
+     * the front, so a reverse-camera view on the head unit is not covered while the adapter
+     * re-enumerates during CarPlay start.
+     */
+    internal fun onUsbAttached() {
+        run {
             // Only launch cluster binding if cluster navigation is enabled
             if (AdapterConfigPreference.getInstance(this).getClusterNavigationSync()) {
                 logInfo("[LIFECYCLE] onNewIntent: USB_DEVICE_ATTACHED — re-launching cluster binding", tag = "MAIN")
@@ -372,6 +390,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (current?.get() === this) current = null
 
         // Drop any decoder-probe result still in flight (isDestroyed also guards it).
         managerInitGeneration++

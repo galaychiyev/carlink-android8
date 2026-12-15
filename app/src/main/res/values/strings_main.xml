@@ -45,4 +45,14 @@
     <string name="main_remove_device_message">Remove \"%1$s\" from the box\'s paired device list? The box will no longer auto-connect to this device.</string>
     <string name="main_connected_box">Connected Box:</string>
     <string name="main_box_not_connected">not connected</string>
+    <string name="main_reconnect">Reconnect</string>
+    <string name="main_reset_box_title">Reset Box?</string>
+    <string name="main_reset_box_message">The connection to the box will be restarted. CarPlay / Android Auto will stop for a moment.</string>
+    <string name="night_title">Night mode</string>
+    <string name="night_auto">Automatic</string>
+    <string name="night_day">Always day</string>
+    <string name="night_night">Always night</string>
+    <string name="night_schedule">By time</string>
+    <string name="night_from">From</string>
+    <string name="night_to">To</string>
 </resources>

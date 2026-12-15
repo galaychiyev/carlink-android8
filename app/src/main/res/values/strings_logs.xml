@@ -50,4 +50,7 @@
     <string name="logs_preset_pipeline_debug_desc">Full video + audio pipeline debug</string>
     <string name="logs_preset_cluster_media">Instrument Panel</string>
     <string name="logs_preset_cluster_media_desc">Metadata for media and nav</string>
+    <string name="logs_export_all">Export all logs to USB / folder</string>
+    <string name="logs_export_all_done">Saved %1$d log files</string>
+    <string name="logs_export_all_empty">No logs yet.</string>
 </resources>

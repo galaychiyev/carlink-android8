@@ -45,4 +45,14 @@
     <string name="main_remove_device_message">\"%1$s\" adapterin cütləşdirilmiş cihazlar siyahısından silinsin? Adapter artıq bu cihaza avtomatik qoşulmayacaq.</string>
     <string name="main_connected_box">Qoşulu adapter:</string>
     <string name="main_box_not_connected">qoşulmayıb</string>
+    <string name="main_reconnect">Yenidən qoşul</string>
+    <string name="main_reset_box_title">Adapter sıfırlansın?</string>
+    <string name="main_reset_box_message">Adapterlə əlaqə yenidən başladılacaq. CarPlay / Android Auto qısa müddət dayanacaq.</string>
+    <string name="night_title">Gecə rejimi</string>
+    <string name="night_auto">Avtomatik</string>
+    <string name="night_day">Həmişə gündüz</string>
+    <string name="night_night">Həmişə gecə</string>
+    <string name="night_schedule">Saata görə</string>
+    <string name="night_from">Başlanğıc</string>
+    <string name="night_to">Son</string>
 </resources>

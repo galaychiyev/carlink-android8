@@ -50,4 +50,7 @@
     <string name="logs_preset_pipeline_debug_desc">Tam video + ses pipeline hata ayıklama</string>
     <string name="logs_preset_cluster_media">Gösterge Paneli</string>
     <string name="logs_preset_cluster_media_desc">Medya ve navigasyon meta verileri</string>
+    <string name="logs_export_all">Tüm günlükleri USB / klasöre aktar</string>
+    <string name="logs_export_all_done">%1$d günlük dosyası kaydedildi</string>
+    <string name="logs_export_all_empty">Henüz günlük yok.</string>
 </resources>

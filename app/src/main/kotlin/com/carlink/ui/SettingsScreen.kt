@@ -44,6 +44,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -195,6 +199,7 @@ fun SettingsScreen(
         initialValue = displayModeInitial,
     )
     val currentLanguage by remember { LanguagePreference.flow(context) }.collectAsStateWithLifecycle()
+    val currentNight by remember { com.carlink.ui.settings.NightModePreference.flow(context) }.collectAsStateWithLifecycle()
     val adapterConfigPreference = remember { AdapterConfigPreference.getInstance(context) }
     // Reactive (was a one-shot remember{} snapshot that went stale after toggling the setting
     // inside AdapterConfigurationDialog — the fix the old code's comment asked for).
@@ -265,6 +270,21 @@ fun SettingsScreen(
                     if (!isProcessing) {
                         haptic()
                         currentResetConnection()
+                    }
+                },
+                onReconnect = {
+                    // Header "Reconnect": in-manager restart (search box → open → wait for phone).
+                    if (!isProcessing) {
+                        haptic()
+                        logWarn("[UI_ACTION] Reconnect button clicked", tag = "UI")
+                        isProcessing = true
+                        scope.launch {
+                            try {
+                                carlinkManager.restart()
+                            } finally {
+                                isProcessing = false
+                            }
+                        }
                     }
                 },
             )
@@ -339,9 +359,12 @@ fun SettingsScreen(
             AppControlActionsDialog(
                 currentDisplayMode = currentDisplayMode,
                 currentLanguage = currentLanguage,
+                currentNight = currentNight,
+                appVersion = appVersion,
                 isProcessing = isProcessing,
                 onDisplayMode = { modal = DashboardModal.DISPLAY_MODE },
                 onLanguage = { modal = DashboardModal.LANGUAGE },
+                onNightMode = { modal = DashboardModal.NIGHT_MODE },
                 onResetDecoder = {
                     logWarn("[UI_ACTION] Reset Decoder button clicked", tag = "UI")
                     carlinkManager.resetVideoDecoder()
@@ -355,6 +378,7 @@ fun SettingsScreen(
                             DashboardModal.CLUSTER_NAV_OFF
                         }
                 },
+                onResetBox = { modal = DashboardModal.RESET_BOX_CONFIRM },
                 onCloseApp = { modal = DashboardModal.CLOSE_APP_CONFIRM },
                 onDismiss = { modal = modal.parent },
             )
@@ -392,6 +416,16 @@ fun SettingsScreen(
                         onReinitForDisplayMode(newMode)
                     }
                 },
+            )
+
+        DashboardModal.NIGHT_MODE ->
+            com.carlink.ui.settings.NightModeDialog(
+                current = currentNight,
+                onChange = { settings ->
+                    logInfo("[UI_ACTION] Night mode: $settings", tag = "UI")
+                    com.carlink.ui.settings.NightModePreference.set(context, settings)
+                },
+                onDismiss = { modal = modal.parent },
             )
 
         DashboardModal.LANGUAGE ->
@@ -442,6 +476,26 @@ fun SettingsScreen(
                 },
             )
 
+        DashboardModal.RESET_BOX_CONFIRM ->
+            AlertDialog(
+                onDismissRequest = { modal = modal.parent },
+                title = { Text(stringResource(R.string.main_reset_box_title)) },
+                text = { Text(stringResource(R.string.main_reset_box_message)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            modal = DashboardModal.NONE
+                            callbacks.onResetBox()
+                        },
+                    ) {
+                        Text(stringResource(R.string.main_reset), color = colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { modal = modal.parent }) { Text(stringResource(R.string.main_cancel)) }
+                },
+            )
+
         DashboardModal.CLOSE_APP_CONFIRM ->
             AlertDialog(
                 onDismissRequest = { modal = modal.parent },
@@ -479,6 +533,7 @@ private class DashboardCallbacks(
     val onAppControl: () -> Unit,
     val onLogs: (() -> Unit)?,
     val onResetBox: () -> Unit,
+    val onReconnect: () -> Unit,
 )
 
 // ==================== Home page: adaptive layout ====================
@@ -667,11 +722,15 @@ private fun LandscapeRail(
                         .onSizeChanged { contentPx = it.height }
                         .padding(DashboardDimens.CardPadding),
             ) {
-                DashboardHeader(session = session, centered = true, modifier = Modifier.fillMaxWidth())
+                DashboardHeader(
+                    session = session,
+                    centered = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    onReconnect = callbacks.onReconnect,
+                )
                 Box(modifier = Modifier.padding(vertical = DashboardDimens.Gap)) {
                     DashboardActionButtons(callbacks = callbacks, session = session, columns = 1)
                 }
-                VersionLabel(appVersion = appVersion)
             }
         }
         Spacer(modifier = Modifier.height(balance))
@@ -730,7 +789,7 @@ private fun BoxyDashboard(
         Column(modifier = Modifier.fillMaxWidth().onSizeChanged { controlsPx = it.height }) {
             DashboardCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(DashboardDimens.CardPadding)) {
-                    CardHeaderRow(session = session, appVersion = appVersion)
+                    CardHeaderRow(session = session, appVersion = appVersion, onReconnect = callbacks.onReconnect)
                     Spacer(modifier = Modifier.height(DashboardDimens.Gap))
                     DashboardActionStrip(
                         callbacks = callbacks,
@@ -806,7 +865,7 @@ private fun PortraitDashboard(
         Column(modifier = Modifier.fillMaxWidth().onSizeChanged { controlsPx = it.height }) {
             DashboardCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(DashboardDimens.CardPadding)) {
-                    CardHeaderRow(session = session, appVersion = appVersion)
+                    CardHeaderRow(session = session, appVersion = appVersion, onReconnect = callbacks.onReconnect)
                     Spacer(modifier = Modifier.height(DashboardDimens.Gap))
                     DashboardActionButtons(callbacks = callbacks, session = session, columns = columns)
                 }
@@ -853,6 +912,7 @@ private fun DashboardHeader(
     session: SessionSnapshot,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    onReconnect: (() -> Unit)? = null,
 ) {
     // centered: each line is centred on its own (not a left-aligned block centred as a whole —
     // that block's width follows its widest line, so a phase change would slide the name
@@ -904,17 +964,52 @@ private fun DashboardHeader(
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = session.statusText,
-            textAlign = textAlign,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            minLines = 2,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Line 3: colored state dot + live status (red = no box, amber = connecting, green = streaming).
+        Row(verticalAlignment = Alignment.Top) {
+            Box(
+                modifier =
+                    Modifier
+                        .padding(top = 6.dp)
+                        .size(12.dp)
+                        .background(statusDotColor(session.state), CircleShape),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = session.statusText,
+                textAlign = textAlign,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
+        // Big reconnect action while no box session is up (box not found / gave up / unplugged).
+        if (onReconnect != null && session.state == CarlinkManager.State.DISCONNECTED) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = onReconnect,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.main_reconnect),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
     }
 }
+
+/** Status dot color for the dashboard header. */
+private fun statusDotColor(state: CarlinkManager.State): Color =
+    when (state) {
+        CarlinkManager.State.DISCONNECTED -> Color(0xFFEF5350)
+        CarlinkManager.State.CONNECTING, CarlinkManager.State.DEVICE_CONNECTED -> Color(0xFFFFCA28)
+        CarlinkManager.State.STREAMING -> Color(0xFF66BB6A)
+    }
 
 /**
  * BOXY/PORTRAIT controls-card header: the status block centred on the card's width, with the
@@ -927,18 +1022,10 @@ private fun DashboardHeader(
 private fun CardHeaderRow(
     session: SessionSnapshot,
     appVersion: String,
+    onReconnect: (() -> Unit)? = null,
 ) {
-    val density = LocalDensity.current
-    var versionPx by remember { mutableIntStateOf(0) }
-    val versionWidth = with(density) { versionPx.toDp() }
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Spacer(modifier = Modifier.width(versionWidth + DashboardDimens.Gap))
-        DashboardHeader(session = session, modifier = Modifier.weight(1f), centered = true)
-        Spacer(modifier = Modifier.width(DashboardDimens.Gap))
-        Box(modifier = Modifier.onSizeChanged { versionPx = it.width }) {
-            VersionLabel(appVersion = appVersion)
-        }
-    }
+    // The version tag moved to the App Control popup; [appVersion] is kept for call-site stability.
+    DashboardHeader(session = session, modifier = Modifier.fillMaxWidth(), centered = true, onReconnect = onReconnect)
 }
 
 @Composable
@@ -994,17 +1081,6 @@ private fun DashboardCard(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
-    )
-}
-
-@Composable
-private fun VersionLabel(appVersion: String) {
-    Text(
-        text = "v$appVersion",
-        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -1093,7 +1169,7 @@ private fun DashboardCallbacks.actions(session: SessionSnapshot): List<Dashboard
         add(DashboardAction(R.string.main_box_configuration, Icons.Default.SettingsInputComponent, onAdapterConfiguration))
         add(DashboardAction(R.string.main_app_control, Icons.Default.DisplaySettings, onAppControl))
         onLogs?.let { add(DashboardAction(R.string.main_logs, Icons.AutoMirrored.Filled.Article, it)) }
-        add(DashboardAction(R.string.main_reset_box, Icons.Default.Usb, onResetBox, ActionTone.DESTRUCTIVE))
+        // Reset Box lives in App Control (with confirmation) so it can't be hit by accident.
     }
 
 /** Stacked action buttons, [columns] abreast (1 or 2). See [ActionGrid]. */

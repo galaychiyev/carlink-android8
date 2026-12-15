@@ -107,7 +107,21 @@
                 <category android:name="android.intent.category.APP_MUSIC" />
             </intent-filter>
 
-            <!-- USB Device Attachment -->
+            <!-- AAOS Distraction Optimization for Activity -->
+            <meta-data
+                android:name="distractionOptimized"
+                android:value="true" />
+        </activity>
+
+        <!-- USB attach trampoline: invisible, never brings the app over another app
+             (e.g. the reverse camera) when the adapter re-enumerates. -->
+        <activity
+            android:name=".UsbAttachActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="az.carlink.usbattach"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
@@ -115,11 +129,6 @@
             <meta-data
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/usb_device_filter" />
-
-            <!-- AAOS Distraction Optimization for Activity -->
-            <meta-data
-                android:name="distractionOptimized"
-                android:value="true" />
         </activity>
 
         <!-- Hidden CarAppActivity — exists solely to trigger Templates Host binding.

@@ -60,7 +60,20 @@ private const val TAG = "CARLINK_PLAYER"
 @UnstableApi
 class UsbAdapterPlayer(
     private val callback: Callback,
+    // "Not connected" in the in-app language, read each time the placeholder is served.
+    private val notConnectedText: () -> String = { "Not connected" },
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
+
+    // Placeholder metadata served while the session is INACTIVE (no phone projecting).
+    // Non-null title/artist is a visibility contract — some AAOS OEMs drop sessions
+    // with null/empty metadata from the source switcher (v99-era field-verified).
+    private fun placeholderMetadata(): MediaMetadata =
+        MediaMetadata.Builder()
+            .setTitle("Carlink")
+            .setArtist(notConnectedText())
+            .setDisplayTitle("Carlink")
+            .setSubtitle("Carlink")
+            .build()
 
     /**
      * Routes MediaSession control gestures to the USB adapter. Implementation is expected
@@ -273,11 +286,11 @@ class UsbAdapterPlayer(
         if (!snapshot.isActive) {
             val placeholderItem = MediaItem.Builder()
                 .setMediaId(PLACEHOLDER_ITEM_ID)
-                .setMediaMetadata(PLACEHOLDER_METADATA)
+                .setMediaMetadata(placeholderMetadata())
                 .build()
             val placeholderItemData = MediaItemData.Builder(PLACEHOLDER_ITEM_ID)
                 .setMediaItem(placeholderItem)
-                .setMediaMetadata(PLACEHOLDER_METADATA)
+                .setMediaMetadata(placeholderMetadata())
                 .setDurationUs(C.TIME_UNSET)
                 .build()
             return State.Builder()
@@ -400,15 +413,5 @@ class UsbAdapterPlayer(
         // Real items derive their uid from metadata content via [itemUidFor] so the uid
         // rotates on track change and drives Player.Listener.onMediaItemTransition.
         private const val PLACEHOLDER_ITEM_ID = "carlink-placeholder"
-
-        // Placeholder metadata served while the session is INACTIVE (no phone projecting).
-        // Non-null title/artist is a visibility contract — some AAOS OEMs drop sessions
-        // with null/empty metadata from the source switcher (v99-era field-verified).
-        private val PLACEHOLDER_METADATA: MediaMetadata = MediaMetadata.Builder()
-            .setTitle("Carlink")
-            .setArtist("Not connected")
-            .setDisplayTitle("Carlink")
-            .setSubtitle("Carlink")
-            .build()
     }
 }

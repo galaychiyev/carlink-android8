@@ -154,7 +154,11 @@ fun deviceTileWidth(
     gap: Dp = DashboardDimens.Gap,
 ): Dp {
     if (rowWidth <= 0.dp) return DashboardDimens.TileMinWidth
-    val columns = ((rowWidth + gap) / (DashboardDimens.TilePreferredWidth + gap)).toInt().coerceAtLeast(1)
+    val preferredColumns = ((rowWidth + gap) / (DashboardDimens.TilePreferredWidth + gap)).toInt().coerceAtLeast(1)
+    // If every tile fits at the minimum width, show them all (no half-cut "peek" tile on narrow
+    // panes such as a 1024x600 head unit, where two tiles would otherwise be 1.5 visible).
+    val minColumns = ((rowWidth + gap) / (DashboardDimens.TileMinWidth + gap)).toInt().coerceAtLeast(1)
+    val columns = if (itemCount in (preferredColumns + 1)..minColumns) itemCount else preferredColumns
     val stretched =
         if (itemCount > columns) {
             (rowWidth - gap * columns) / (columns + PEEK_FRACTION)

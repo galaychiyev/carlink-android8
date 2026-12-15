@@ -42,6 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -115,6 +119,15 @@ internal fun LogViewerDialog(
         onDismissRequest = onBack,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        // Open with nothing focused and the keyboard hidden: the search field only takes focus
+        // (and shows the keyboard) when the user taps it.
+        val dialogWindow = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            dialogWindow?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+            kotlinx.coroutines.delay(50)
+            focusManager.clearFocus(force = true)
+        }
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             LogViewerScreen(source = source, onBack = onBack)
         }
@@ -270,14 +283,39 @@ internal fun LogViewerScreen(
             }
         }
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            singleLine = true,
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            placeholder = { Text(stringResource(R.string.logviewer_search)) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        )
+        // The search field cannot take focus until the user taps it, so opening the viewer
+        // never focuses it or pops up the keyboard (Compose otherwise gives initial focus to the
+        // first focusable when the window is not in touch mode, e.g. on head units with keys).
+        var searchActive by remember { mutableStateOf(false) }
+        val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+        LaunchedEffect(searchActive) { if (searchActive) searchFocus.requestFocus() }
+        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                placeholder = { Text(stringResource(R.string.logviewer_search)) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .focusRequester(searchFocus)
+                        .focusProperties { canFocus = searchActive }
+                        .onFocusChanged { if (!it.isFocused && searchActive && it.hasFocus.not()) searchActive = false },
+            )
+            if (!searchActive) {
+                // Transparent tap catcher over the field: the first tap enables and focuses it.
+                Box(
+                    modifier =
+                        Modifier
+                            .matchParentSize()
+                            .clickable(
+                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                                indication = null,
+                            ) { searchActive = true },
+                )
+            }
+        }
 
         HorizontalDivider()
 

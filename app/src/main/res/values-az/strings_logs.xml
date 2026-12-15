@@ -50,4 +50,7 @@
     <string name="logs_preset_pipeline_debug_desc">Tam video + audio pipeline sazlaması</string>
     <string name="logs_preset_cluster_media">Cihazlar Paneli</string>
     <string name="logs_preset_cluster_media_desc">Media və naviqasiya üçün metadata</string>
+    <string name="logs_export_all">Bütün logları flaşkaya / qovluğa yaz</string>
+    <string name="logs_export_all_done">%1$d log faylı yazıldı</string>
+    <string name="logs_export_all_empty">Hələ log yoxdur.</string>
 </resources>

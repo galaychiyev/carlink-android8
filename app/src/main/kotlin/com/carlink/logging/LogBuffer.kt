@@ -91,6 +91,27 @@ object LogBuffer {
 
     fun snapshot(): List<LogEntry> = synchronized(entries) { entries.toList() }
 
+    /**
+     * Writes the in-memory entries to [file] in the same line format as the saved log files,
+     * so "Export all" works even when "Save logs to file" is off. Returns false when empty.
+     */
+    fun writeTo(file: java.io.File): Boolean {
+        val list = snapshot()
+        if (list.isEmpty()) return false
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", java.util.Locale.US)
+        file.bufferedWriter().use { w ->
+            for (e in list) {
+                w.append(fmt.format(java.util.Date(e.timestamp)))
+                    .append(' ')
+                    .append(e.level.name.first())
+                    .append(' ')
+                if (e.tag != null) w.append('[').append(e.tag).append("] ")
+                w.append(e.message).append('\n')
+            }
+        }
+        return true
+    }
+
     fun clear() {
         synchronized(entries) {
             entries.clear()

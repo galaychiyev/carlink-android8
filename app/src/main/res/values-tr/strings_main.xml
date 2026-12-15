@@ -45,4 +45,14 @@
     <string name="main_remove_device_message">\"%1$s\" adaptörün eşleştirilmiş cihaz listesinden kaldırılsın mı? Adaptör artık bu cihaza otomatik bağlanmayacak.</string>
     <string name="main_connected_box">Bağlı Adaptör:</string>
     <string name="main_box_not_connected">bağlı değil</string>
+    <string name="main_reconnect">Yeniden bağlan</string>
+    <string name="main_reset_box_title">Adaptör sıfırlansın mı?</string>
+    <string name="main_reset_box_message">Adaptör bağlantısı yeniden başlatılacak. CarPlay / Android Auto kısa süre duracak.</string>
+    <string name="night_title">Gece modu</string>
+    <string name="night_auto">Otomatik</string>
+    <string name="night_day">Hep gündüz</string>
+    <string name="night_night">Hep gece</string>
+    <string name="night_schedule">Saate göre</string>
+    <string name="night_from">Başlangıç</string>
+    <string name="night_to">Bitiş</string>
 </resources>

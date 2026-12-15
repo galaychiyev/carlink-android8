@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Layers
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.filled.PowerOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsInputComponent
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.VideoSettings
 import androidx.compose.material.icons.filled.WebAsset
 import androidx.compose.material3.Button
@@ -101,7 +103,9 @@ enum class DashboardModal {
     RESET_CLUSTER_CONFIRM,
     CLUSTER_NAV_OFF,
     CLOSE_APP_CONFIRM,
+    RESET_BOX_CONFIRM,
     LANGUAGE,
+    NIGHT_MODE,
     ;
 
     /** Where a dismiss (Cancel / scrim tap / back) lands. */
@@ -110,7 +114,7 @@ enum class DashboardModal {
             when (this) {
                 NONE, ADAPTER_ACTIONS, APP_CONTROL_ACTIONS -> NONE
                 ADAPTER_CONFIG -> ADAPTER_ACTIONS
-                DISPLAY_MODE, RESET_CLUSTER_CONFIRM, CLUSTER_NAV_OFF, CLOSE_APP_CONFIRM, LANGUAGE -> APP_CONTROL_ACTIONS
+                DISPLAY_MODE, RESET_CLUSTER_CONFIRM, CLUSTER_NAV_OFF, CLOSE_APP_CONFIRM, RESET_BOX_CONFIRM, LANGUAGE, NIGHT_MODE -> APP_CONTROL_ACTIONS
             }
 }
 
@@ -233,11 +237,15 @@ internal fun AdapterActionsDialog(
 internal fun AppControlActionsDialog(
     currentDisplayMode: DisplayMode,
     currentLanguage: AppLanguage,
+    currentNight: NightSettings,
+    appVersion: String,
     isProcessing: Boolean,
     onDisplayMode: () -> Unit,
     onLanguage: () -> Unit,
+    onNightMode: () -> Unit,
     onResetDecoder: () -> Unit,
     onResetCluster: () -> Unit,
+    onResetBox: () -> Unit,
     onCloseApp: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -259,12 +267,46 @@ internal fun AppControlActionsDialog(
             onClick = onDisplayMode,
         )
         Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        PrimaryActionButton(
-            label = stringResource(R.string.language_button, currentLanguage.nativeName),
-            icon = Icons.Default.Language,
-            contentDescription = stringResource(R.string.language_title),
-            onClick = onLanguage,
-        )
+        // Language + Night mode side by side when wide enough (keeps the popup within 600 px).
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val language: @Composable (Modifier) -> Unit = { m ->
+                PrimaryActionButton(
+                    label = stringResource(R.string.language_button, currentLanguage.nativeName),
+                    icon = Icons.Default.Language,
+                    contentDescription = stringResource(R.string.language_title),
+                    onClick = onLanguage,
+                    modifier = m,
+                )
+            }
+            val night: @Composable (Modifier) -> Unit = { m ->
+                PrimaryActionButton(
+                    label =
+                        if (currentNight.type == NightModeType.SCHEDULE) {
+                            currentNight.scheduleText()
+                        } else {
+                            stringResource(currentNight.type.labelRes)
+                        },
+                    icon = Icons.Default.DarkMode,
+                    contentDescription = stringResource(R.string.night_title),
+                    onClick = onNightMode,
+                    modifier = m,
+                )
+            }
+            if (maxWidth >= 400.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
+                ) {
+                    language(Modifier.weight(1f))
+                    night(Modifier.weight(1f))
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap)) {
+                    language(Modifier)
+                    night(Modifier)
+                }
+            }
+        }
         Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
 
         // Reset Decoder + Reset Cluster side by side when the popup is wide enough for two
@@ -318,13 +360,52 @@ internal fun AppControlActionsDialog(
         }
 
         Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        ControlButton(
-            label = stringResource(R.string.main_close_app),
-            icon = Icons.Default.Close,
-            severity = ButtonSeverity.DESTRUCTIVE,
-            enabled = !isProcessing,
-            isProcessing = isProcessing,
-            onClick = onCloseApp,
+        // Reset Box + Close App: both destructive, both confirmed; side by side when wide enough.
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val resetBox: @Composable (Modifier) -> Unit = { m ->
+                ControlButton(
+                    label = stringResource(R.string.main_reset_box),
+                    icon = Icons.Default.Usb,
+                    severity = ButtonSeverity.DESTRUCTIVE,
+                    enabled = !isProcessing,
+                    isProcessing = isProcessing,
+                    onClick = onResetBox,
+                    modifier = m,
+                )
+            }
+            val closeApp: @Composable (Modifier) -> Unit = { m ->
+                ControlButton(
+                    label = stringResource(R.string.main_close_app),
+                    icon = Icons.Default.Close,
+                    severity = ButtonSeverity.DESTRUCTIVE,
+                    enabled = !isProcessing,
+                    isProcessing = isProcessing,
+                    onClick = onCloseApp,
+                    modifier = m,
+                )
+            }
+            if (maxWidth >= 400.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
+                ) {
+                    resetBox(Modifier.weight(1f))
+                    closeApp(Modifier.weight(1f))
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap)) {
+                    resetBox(Modifier)
+                    closeApp(Modifier)
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
+        Text(
+            text = "Carlink v$appVersion",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -336,10 +417,11 @@ internal fun PrimaryActionButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     FilledTonalButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = AutomotiveDimens.ButtonMinHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = AutomotiveDimens.ButtonMinHeight),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Icon(
@@ -386,7 +468,7 @@ internal fun ControlButton(
     val colorScheme = MaterialTheme.colorScheme
     val spinnerColor =
         when (severity) {
-            ButtonSeverity.DESTRUCTIVE -> colorScheme.onError
+            ButtonSeverity.DESTRUCTIVE -> colorScheme.onErrorContainer
             ButtonSeverity.WARNING -> colorScheme.onTertiaryContainer
         }
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
@@ -425,8 +507,8 @@ internal fun ControlButton(
                 modifier = buttonModifier,
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.error,
-                        contentColor = colorScheme.onError,
+                        containerColor = colorScheme.errorContainer,
+                        contentColor = colorScheme.onErrorContainer,
                     ),
                 contentPadding = padding,
                 content = content,

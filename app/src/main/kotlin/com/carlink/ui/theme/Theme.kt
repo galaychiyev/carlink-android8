@@ -11,6 +11,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 
 // This app is permanently dark-themed by design (all-black window/Compose backgrounds
@@ -42,13 +43,15 @@ private val DarkColorScheme =
         // Tertiary colors - Warm accent (yellow-orange for warnings)
         tertiary = Color(0xFFFFB951), // Warm yellow-orange
         onTertiary = Color(0xFF432C00), // Dark brown
-        tertiaryContainer = Color(0xFF604000), // Medium brown container
-        onTertiaryContainer = Color(0xFFFFDDB0), // Light cream
+        tertiaryContainer = Color(0xFF4A3814), // Muted amber container (softer at night)
+        onTertiaryContainer = Color(0xFFF5DDB8), // Light cream
         // Error colors - Bright red for destructive actions (Material tone 40)
-        error = Color(0xFFBA1A1A), // Deep vibrant red (Material tone 40; prior comment said tone 20 — incorrect)
-        onError = Color(0xFFFFFFFF), // White text on red
-        errorContainer = Color(0xFF93000A), // Dark red container
-        onErrorContainer = Color(0xFFFFDAD6), // Light pink text
+        // Softened for night driving: a readable coral for text/icons, a muted red container
+        // for destructive buttons instead of a saturated red block.
+        error = Color(0xFFE57368), // Soft coral (text, icons)
+        onError = Color(0xFF3B0907), // Dark text on coral
+        errorContainer = Color(0xFF5C1F1C), // Muted dark red container
+        onErrorContainer = Color(0xFFFFD9D4), // Light pink text
         // Surface colors - Dark backgrounds with proper elevation
         surface = Color(0xFF0E1415), // Deep dark teal-gray
         onSurface = Color(0xFFDDE4E5), // Light gray text
@@ -150,6 +153,11 @@ val CarlinkTypography =
             Typography().labelLarge.copy(
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
             ),
+        // Small roles one step up for in-car reading on a 1024x600 head unit.
+        bodyMedium = Typography().bodyMedium.copy(fontSize = 15.sp, lineHeight = 21.sp),
+        bodySmall = Typography().bodySmall.copy(fontSize = 14.sp, lineHeight = 19.sp),
+        labelMedium = Typography().labelMedium.copy(fontSize = 14.sp, lineHeight = 18.sp),
+        labelSmall = Typography().labelSmall.copy(fontSize = 13.sp, lineHeight = 17.sp),
     )
 
 /**

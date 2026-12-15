@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -99,9 +100,22 @@ fun MainScreen(
     // systemNight drives ONLY the phone-bound night-mode command — it must never feed
     // CarlinkTheme(darkTheme = ...); this app's own theme stays permanently dark (see Theme.kt).
     val systemNight = isSystemInDarkTheme()
-    LaunchedEffect(systemNight, connectionState) {
+    // User override (App Control → Night mode): Auto / always day / always night / by time.
+    val nightContext = androidx.compose.ui.platform.LocalContext.current
+    val nightSettings by remember { com.carlink.ui.settings.NightModePreference.flow(nightContext) }.collectAsState()
+    // Re-evaluated every minute so the "by time" schedule switches on its own.
+    var nightTick by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(nightSettings.type) {
+        while (nightSettings.type == com.carlink.ui.settings.NightModeType.SCHEDULE) {
+            kotlinx.coroutines.delay(60_000L)
+            nightTick++
+        }
+    }
+    val effectiveNight = remember(systemNight, nightSettings, nightTick) { nightSettings.isNight(systemNight) }
+    LaunchedEffect(effectiveNight, connectionState) {
         if (connectionState == CarlinkManager.State.STREAMING) {
-            carlinkManager.setNightMode(systemNight)
+            logInfo("[NIGHT] Night mode -> $effectiveNight (${nightSettings.type})", tag = "UI")
+            carlinkManager.setNightMode(effectiveNight)
         }
     }
 

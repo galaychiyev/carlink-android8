@@ -716,7 +716,7 @@ class MediaSessionManager(
             return
         }
         try {
-            val p = UsbAdapterPlayer(playerCallback)
+            val p = UsbAdapterPlayer(playerCallback) { localized(R.string.status_not_connected) }
             player = p
             // Note: MediaLibrarySession.Builder has two overloads — (Context, Player, Callback)
             // and (MediaLibraryService, Player, Callback). We use the Context overload because

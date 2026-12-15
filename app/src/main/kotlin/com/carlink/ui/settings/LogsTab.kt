@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.SaveAlt
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
@@ -154,6 +155,66 @@ internal fun LogsTabContent(
             }
         }
 
+    // "Export all": pick a folder once (e.g. a USB flash drive) and write every log file there.
+    val exportAllLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocumentTree(),
+        ) { treeUri: Uri? ->
+            if (treeUri == null) {
+                logInfo("[FILE_EXPORT] Export all cancelled", tag = "FILE_LOG")
+                return@rememberLauncherForActivityResult
+            }
+            fileLogManager?.flush()
+            scope.launch {
+                // Always include the in-memory log (what "View live logs" shows), so export does
+                // not depend on "Save logs to file"; saved files are added when they exist.
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
+                val live = File(context.cacheDir, "carlink-live-$stamp.log")
+                val hasLive =
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.carlink.logging.LogBuffer.writeTo(live)
+                    }
+                val files = (if (hasLive) listOf(live) else emptyList()) + fileLogManager?.getLogFiles().orEmpty()
+                if (files.isEmpty()) {
+                    Toast.makeText(context, uiContext.getString(R.string.logs_export_all_empty), Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+                var ok = 0
+                var lastError: String? = null
+                for (file in files) {
+                    val result =
+                        runCatching {
+                            val parent =
+                                android.provider.DocumentsContract.buildDocumentUriUsingTree(
+                                    treeUri,
+                                    android.provider.DocumentsContract.getTreeDocumentId(treeUri),
+                                )
+                            val target =
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                    android.provider.DocumentsContract.createDocument(
+                                        context.contentResolver,
+                                        parent,
+                                        "text/plain",
+                                        // The provider appends ".txt" for text/plain itself.
+                                        file.nameWithoutExtension,
+                                    )
+                                } ?: error("cannot create ${file.name}")
+                            FileExportService.writeFileToUri(context, target, file).getOrThrow()
+                        }
+                    if (result.isSuccess) ok++ else lastError = result.exceptionOrNull()?.message
+                }
+                live.delete()
+                logInfo("[FILE_EXPORT] Export all: $ok/${files.size} files", tag = "FILE_LOG")
+                val message =
+                    if (lastError == null) {
+                        uiContext.getString(R.string.logs_export_all_done, ok)
+                    } else {
+                        uiContext.getString(R.string.logs_export_failed, lastError)
+                    }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            }
+        }
+
     val loggingPreferences = remember { LoggingPreferences.getInstance(context) }
     val isLoggingEnabled by loggingPreferences.loggingEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
     val currentLogLevel by loggingPreferences.logLevelFlow.collectAsStateWithLifecycle(initialValue = LogPreset.SILENT)
@@ -226,6 +287,18 @@ internal fun LogsTabContent(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.logviewer_open_live),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+
+            androidx.compose.material3.FilledTonalButton(
+                onClick = { exportAllLauncher.launch(null) },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                Icon(imageVector = Icons.Default.Usb, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.logs_export_all),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

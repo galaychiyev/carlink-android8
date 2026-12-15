@@ -26,8 +26,8 @@ android {
         targetSdk = 36
         // Fork versioning: versionName is our own (1.0.0). versionCode keeps counting up from
         // upstream's 161 so this build installs as an update over earlier builds on the device.
-        versionCode = 162
-        versionName = "1.0.0"
+        versionCode = 163
+        versionName = "1.1.0"
 
 //###############################################
 //###############################################
