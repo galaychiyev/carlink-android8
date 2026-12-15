@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_searching_box">Adapter axtarılır...</string>
+    <string name="status_box_not_found">Adapter tapılmadı | USB: %1$s</string>
+    <string name="status_usb_none">yoxdur</string>
+    <string name="status_box_found_opening">Adapter tapıldı — açılır...</string>
+    <string name="status_usb_permission_denied">USB icazəsi verilmədi</string>
+    <string name="status_initializing_box">Adapter işə salınır...</string>
+    <string name="status_connecting_device">Cihaza qoşulur...</string>
+    <string name="status_waiting_phone">Telefon gözlənilir...</string>
+    <string name="status_restarting">Yenidən başladılır...</string>
+    <string name="status_phone_connected_starting">Telefon qoşuldu — sessiya başladılır...</string>
+    <string name="status_phone_unplugged">Telefon çıxarıldı</string>
+    <string name="status_streaming">Yayım gedir</string>
+    <string name="status_box_scanning_phone_not_reconnecting">Adapter axtarır — telefon yenidən qoşulmur</string>
+    <string name="status_scanning_phone">Telefon axtarılır...</string>
+    <string name="status_phone_found_connecting">Telefon tapıldı — qoşulur...</string>
+    <string name="status_phone_rejected_config">Telefon konfiqurasiyanı rədd etdi</string>
+    <string name="status_session_terminated_restarting">Sessiya bitdi — yenidən başladılır...</string>
+    <string name="status_phone_connecting">Telefon qoşulur...</string>
+    <string name="status_box_not_responding_reboot">Adapter cavab vermir — adapteri yenidən başladın</string>
+    <string name="status_connection_unstable_reboot">Bağlantı qeyri-sabitdir — adapteri yenidən başladın</string>
+    <string name="status_box_not_responding_reconnecting">Adapter cavab vermir — yenidən qoşulur...</string>
+    <string name="status_phone_not_reconnecting_reboot">Telefon yenidən qoşulmur — adapteri yenidən başladın</string>
+    <string name="status_box_not_responding_replug">Adapter cavab vermir — adapteri çıxarıb yenidən taxın</string>
+    <string name="status_reconnecting">Yenidən qoşulur (%1$d/%2$d)...</string>
+
+    <string name="status_notification_channel_name">Bağlantı vəziyyəti</string>
+    <string name="status_notification_channel_desc">Carlink adapteri qoşulu olanda göstərilir</string>
+    <string name="status_box_connected">Adapter qoşuludur</string>
+    <string name="status_browsing_not_available">Baxış əlçatan deyil</string>
+    <string name="status_browsing_not_available_desc">Carlink telefon proyeksiyasını əks etdirir — CarPlay/Android Auto-nu başlatmaq üçün tətbiqi açın</string>
+    <string name="status_not_connected">Qoşulmayıb</string>
+    <string name="status_connecting_to_phone">Telefona qoşulur...</string>
+    <string name="status_waiting_for_media">Media gözlənilir...</string>
+    <string name="status_unknown">Naməlum</string>
+
+    <string name="display_mode_title">Ekran rejimi</string>
+    <string name="display_mode_subtitle">Dəyişikliklər dərhal göstərilir • Tətbiq etmək üçün yenidən başlatmaq lazımdır</string>
+    <string name="display_app_immersion">Tətbiq görünüşü</string>
+    <string name="display_app_immersion_desc">Proyeksiya zamanı sistem interfeysinin görünməsini idarə edin</string>
+    <string name="display_mode_system_ui">Sistem interfeysi</string>
+    <string name="display_mode_hide_status">Statusu gizlət</string>
+    <string name="display_mode_hide_dock">Alt paneli gizlət</string>
+    <string name="display_mode_fullscreen">Tam ekran</string>
+    <string name="display_mode_system_ui_desc">Status paneli və naviqasiya həmişə görünür. Ekran sərhədlərini AAOS idarə edir.</string>
+    <string name="display_mode_hide_status_desc">Status paneli gizlidir, naviqasiya paneli görünür. Əlavə şaquli sahə.</string>
+    <string name="display_mode_hide_dock_desc">Naviqasiya paneli gizlidir, status paneli görünür. Aşağıda əlavə sahə.</string>
+    <string name="display_mode_fullscreen_desc">Bütün sistem interfeysi gizlidir. Müvəqqəti göstərmək üçün kənardan sürüşdürün.</string>
+    <string name="display_cancel">Ləğv et</string>
+    <string name="display_apply_restart">Tətbiq et və yenidən başlat</string>
+</resources>

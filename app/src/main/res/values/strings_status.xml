@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connection status texts (CarlinkManager.setStatusText; mirrored into the media session) -->
+    <string name="status_searching_box">Searching for box...</string>
+    <string name="status_box_not_found">Box not found | USB: %1$s</string>
+    <string name="status_usb_none">none</string>
+    <string name="status_box_found_opening">Box found — opening...</string>
+    <string name="status_usb_permission_denied">USB permission denied</string>
+    <string name="status_initializing_box">Initializing box...</string>
+    <string name="status_connecting_device">Connecting to device...</string>
+    <string name="status_waiting_phone">Waiting for phone...</string>
+    <string name="status_restarting">Restarting...</string>
+    <string name="status_phone_connected_starting">Phone connected — starting session...</string>
+    <string name="status_phone_unplugged">Phone unplugged</string>
+    <string name="status_streaming">Streaming</string>
+    <string name="status_box_scanning_phone_not_reconnecting">Box scanning — phone not reconnecting</string>
+    <string name="status_scanning_phone">Scanning for phone...</string>
+    <string name="status_phone_found_connecting">Phone found — connecting...</string>
+    <string name="status_phone_rejected_config">Phone rejected configuration</string>
+    <string name="status_session_terminated_restarting">Session terminated — restarting...</string>
+    <string name="status_phone_connecting">Phone connecting...</string>
+    <string name="status_box_not_responding_reboot">Box not responding — reboot box</string>
+    <string name="status_connection_unstable_reboot">Connection unstable — reboot box</string>
+    <string name="status_box_not_responding_reconnecting">Box not responding — reconnecting...</string>
+    <string name="status_phone_not_reconnecting_reboot">Phone not reconnecting — reboot box</string>
+    <string name="status_box_not_responding_replug">Box not responding — unplug and replug box</string>
+    <string name="status_reconnecting">Reconnecting (%1$d/%2$d)...</string>
+
+    <!-- Notification + media session (CarlinkMediaBrowserService / MediaSessionManager) -->
+    <string name="status_notification_channel_name">Connection Status</string>
+    <string name="status_notification_channel_desc">Shows when Carlink box is connected</string>
+    <string name="status_box_connected">Box connected</string>
+    <string name="status_browsing_not_available">Browsing not available</string>
+    <string name="status_browsing_not_available_desc">Carlink mirrors phone projection — open the app to start CarPlay/Android Auto</string>
+    <string name="status_not_connected">Not connected</string>
+    <string name="status_connecting_to_phone">Connecting to phone...</string>
+    <string name="status_waiting_for_media">Waiting for media...</string>
+    <string name="status_unknown">Unknown</string>
+
+    <!-- Display Mode dialog -->
+    <string name="display_mode_title">Display Mode</string>
+    <string name="display_mode_subtitle">Preview changes instantly • Restart required to apply</string>
+    <string name="display_app_immersion">App Immersion</string>
+    <string name="display_app_immersion_desc">Control system UI visibility during projection</string>
+    <string name="display_mode_system_ui">System UI</string>
+    <string name="display_mode_hide_status">Hide Status</string>
+    <string name="display_mode_hide_dock">Hide Dock</string>
+    <string name="display_mode_fullscreen">Fullscreen</string>
+    <string name="display_mode_system_ui_desc">Status bar and navigation always visible. AAOS manages display bounds.</string>
+    <string name="display_mode_hide_status_desc">Status bar hidden, navigation bar visible. Extra vertical space.</string>
+    <string name="display_mode_hide_dock_desc">Navigation bar hidden, status bar visible. Extra bottom space.</string>
+    <string name="display_mode_fullscreen_desc">All system UI hidden. Swipe edge to temporarily reveal.</string>
+    <string name="display_cancel">Cancel</string>
+    <string name="display_apply_restart">Apply &amp; Restart</string>
+</resources>

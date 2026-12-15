@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logviewer_title_live">Canlı loglar</string>
+    <string name="logviewer_open_live">Canlı loglara bax</string>
+    <string name="logviewer_open_file">Bax</string>
+    <string name="logviewer_back">Geri</string>
+    <string name="logviewer_count">%2$d qeyddən %1$d</string>
+    <string name="logviewer_pause">Dayandır</string>
+    <string name="logviewer_resume">Davam et</string>
+    <string name="logviewer_clear">Təmizlə</string>
+    <string name="logviewer_search">Axtar…</string>
+    <string name="logviewer_loading">Yüklənir…</string>
+    <string name="logviewer_empty">Filterlərə uyğun qeyd yoxdur</string>
+    <string name="logviewer_level_error">Xətalar</string>
+    <string name="logviewer_level_warn">Xəbərdarlıqlar</string>
+    <string name="logviewer_level_info">Məlumat</string>
+    <string name="logviewer_level_debug">Debug</string>
+    <string name="logviewer_cat_all">Hamısı</string>
+    <string name="logviewer_cat_connection">Qoşulma</string>
+    <string name="logviewer_cat_video">Görüntü</string>
+    <string name="logviewer_cat_audio">Səs</string>
+    <string name="logviewer_cat_navigation">Naviqasiya</string>
+    <string name="logviewer_cat_app">Tətbiq</string>
+</resources>

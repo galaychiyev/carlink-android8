@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="logviewer_title_live">Live logs</string>
+    <string name="logviewer_open_live">View live logs</string>
+    <string name="logviewer_open_file">View</string>
+    <string name="logviewer_back">Back</string>
+    <string name="logviewer_count">%1$d of %2$d entries</string>
+    <string name="logviewer_pause">Pause</string>
+    <string name="logviewer_resume">Resume</string>
+    <string name="logviewer_clear">Clear</string>
+    <string name="logviewer_search">Search…</string>
+    <string name="logviewer_loading">Loading…</string>
+    <string name="logviewer_empty">No log entries match the filters</string>
+    <string name="logviewer_level_error">Errors</string>
+    <string name="logviewer_level_warn">Warnings</string>
+    <string name="logviewer_level_info">Info</string>
+    <string name="logviewer_level_debug">Debug</string>
+    <string name="logviewer_cat_all">All</string>
+    <string name="logviewer_cat_connection">Connection</string>
+    <string name="logviewer_cat_video">Video</string>
+    <string name="logviewer_cat_audio">Audio</string>
+    <string name="logviewer_cat_navigation">Navigation</string>
+    <string name="logviewer_cat_app">App</string>
+</resources>

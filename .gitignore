@@ -1,0 +1,85 @@
+# ---------- OS ----------
+.DS_Store
+**/.DS_Store
+._*
+.AppleDouble
+.LSOverride
+Icon?
+Thumbs.db
+desktop.ini
+
+# ---------- Machine-specific ----------
+# SDK path, generated per machine
+local.properties
+**/local.properties
+
+# ---------- Signing keys and secrets (never commit) ----------
+*.jks
+*.keystore
+*.pem
+*.p12
+key.properties
+**/key.properties
+keystore.properties
+signing.properties
+**/release-key.*
+**/debug-key.*
+**/upload-key.*
+*.secret
+.env
+.env.*
+secrets.properties
+credentials.json
+google-services.json
+
+# ---------- Build outputs ----------
+dist/
+build/
+**/build/
+**/outputs/
+**/.cxx/
+**/.externalNativeBuild/
+**/generated/
+**/intermediates/
+**/tmp/
+**/obj/
+*.class
+*.dex
+*.apk
+*.apks
+*.ap_
+*.aab
+*.hprof
+
+# ---------- Gradle / Kotlin caches ----------
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+
+# ---------- IDE ----------
+.idea/
+**/.idea/
+*.iml
+.vscode/
+captures/
+.navigation/
+
+# ---------- AI / local tooling ----------
+.claude/settings.local.json
+.serena/
+**/.serena/
+entities.json
+mempalace.yaml
+
+# ---------- Logs, temp, patch leftovers ----------
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+log/
+logs/

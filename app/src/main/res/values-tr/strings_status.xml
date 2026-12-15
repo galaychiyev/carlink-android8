@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_searching_box">Adaptör aranıyor...</string>
+    <string name="status_box_not_found">Adaptör bulunamadı | USB: %1$s</string>
+    <string name="status_usb_none">yok</string>
+    <string name="status_box_found_opening">Adaptör bulundu — açılıyor...</string>
+    <string name="status_usb_permission_denied">USB izni reddedildi</string>
+    <string name="status_initializing_box">Adaptör başlatılıyor...</string>
+    <string name="status_connecting_device">Cihaza bağlanıyor...</string>
+    <string name="status_waiting_phone">Telefon bekleniyor...</string>
+    <string name="status_restarting">Yeniden başlatılıyor...</string>
+    <string name="status_phone_connected_starting">Telefon bağlandı — oturum başlatılıyor...</string>
+    <string name="status_phone_unplugged">Telefon çıkarıldı</string>
+    <string name="status_streaming">Yayın aktif</string>
+    <string name="status_box_scanning_phone_not_reconnecting">Adaptör tarıyor — telefon yeniden bağlanmıyor</string>
+    <string name="status_scanning_phone">Telefon aranıyor...</string>
+    <string name="status_phone_found_connecting">Telefon bulundu — bağlanıyor...</string>
+    <string name="status_phone_rejected_config">Telefon yapılandırmayı reddetti</string>
+    <string name="status_session_terminated_restarting">Oturum sonlandı — yeniden başlatılıyor...</string>
+    <string name="status_phone_connecting">Telefon bağlanıyor...</string>
+    <string name="status_box_not_responding_reboot">Adaptör yanıt vermiyor — adaptörü yeniden başlatın</string>
+    <string name="status_connection_unstable_reboot">Bağlantı kararsız — adaptörü yeniden başlatın</string>
+    <string name="status_box_not_responding_reconnecting">Adaptör yanıt vermiyor — yeniden bağlanıyor...</string>
+    <string name="status_phone_not_reconnecting_reboot">Telefon yeniden bağlanmıyor — adaptörü yeniden başlatın</string>
+    <string name="status_box_not_responding_replug">Adaptör yanıt vermiyor — adaptörü çıkarıp tekrar takın</string>
+    <string name="status_reconnecting">Yeniden bağlanıyor (%1$d/%2$d)...</string>
+
+    <string name="status_notification_channel_name">Bağlantı Durumu</string>
+    <string name="status_notification_channel_desc">Carlink adaptörü bağlıyken gösterilir</string>
+    <string name="status_box_connected">Adaptör bağlı</string>
+    <string name="status_browsing_not_available">Göz atma kullanılamıyor</string>
+    <string name="status_browsing_not_available_desc">Carlink telefon yansıtmasını gösterir — CarPlay/Android Auto\'yu başlatmak için uygulamayı açın</string>
+    <string name="status_not_connected">Bağlı değil</string>
+    <string name="status_connecting_to_phone">Telefona bağlanıyor...</string>
+    <string name="status_waiting_for_media">Medya bekleniyor...</string>
+    <string name="status_unknown">Bilinmiyor</string>
+
+    <string name="display_mode_title">Ekran Modu</string>
+    <string name="display_mode_subtitle">Değişiklikler anında önizlenir • Uygulamak için yeniden başlatma gerekir</string>
+    <string name="display_app_immersion">Uygulama Görünümü</string>
+    <string name="display_app_immersion_desc">Yansıtma sırasında sistem arayüzünün görünürlüğünü ayarlayın</string>
+    <string name="display_mode_system_ui">Sistem arayüzü</string>
+    <string name="display_mode_hide_status">Durumu gizle</string>
+    <string name="display_mode_hide_dock">Alt paneli gizle</string>
+    <string name="display_mode_fullscreen">Tam ekran</string>
+    <string name="display_mode_system_ui_desc">Durum çubuğu ve gezinme her zaman görünür. Ekran sınırlarını AAOS yönetir.</string>
+    <string name="display_mode_hide_status_desc">Durum çubuğu gizli, gezinme çubuğu görünür. Ek dikey alan.</string>
+    <string name="display_mode_hide_dock_desc">Gezinme çubuğu gizli, durum çubuğu görünür. Altta ek alan.</string>
+    <string name="display_mode_fullscreen_desc">Tüm sistem arayüzü gizli. Geçici olarak göstermek için kenardan kaydırın.</string>
+    <string name="display_cancel">İptal</string>
+    <string name="display_apply_restart">Uygula ve Yeniden Başlat</string>
+</resources>
