@@ -13,12 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.carlink.R
-import com.carlink.ui.theme.AutomotiveDimens
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -132,38 +130,38 @@ internal fun NightModeDialog(
 ) {
     ActionDialog(
         title = stringResource(R.string.night_title),
-        icon = Icons.Default.DarkMode,
+        icon = Icons.Rounded.DarkMode,
         onDismiss = onDismiss,
     ) {
         // Two options per row so the dialog (plus the schedule steppers) fits a 600 px screen.
         NightModeType.entries.chunked(2).forEachIndexed { rowIndex, rowTypes ->
-            if (rowIndex > 0) Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
+            if (rowIndex > 0) Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
+                horizontalArrangement = Arrangement.spacedBy(DashboardDimens.DialogGap),
             ) {
                 rowTypes.forEach { type ->
                     val selected = type == current.type
-                    val modifier = Modifier.weight(1f).heightIn(min = AutomotiveDimens.ButtonMinHeight)
-                    val padding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
+                    val modifier = Modifier.weight(1f).heightIn(min = DashboardDimens.DialogButtonHeight)
+                    val padding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     val onClick = { onChange(current.copy(type = type)) }
                     val content: @Composable () -> Unit = {
                         if (selected) {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                         }
                         Text(text = stringResource(type.labelRes), style = MaterialTheme.typography.titleMedium, maxLines = 2)
                     }
                     if (selected) {
-                        Button(onClick = onClick, modifier = modifier, contentPadding = padding) { content() }
+                        Button(shape = CarButtonStyle.shape, colors = CarButtonStyle.primary(), onClick = onClick, modifier = modifier, contentPadding = padding) { content() }
                     } else {
-                        FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = padding) { content() }
+                        Button(shape = CarButtonStyle.shape, colors = CarButtonStyle.neutral(), onClick = onClick, modifier = modifier, contentPadding = padding) { content() }
                     }
                 }
             }
         }
         if (current.type == NightModeType.SCHEDULE) {
-            Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
+            Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -194,7 +192,7 @@ private fun HourStepper(
         Text(text = label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.width(8.dp))
         FilledTonalIconButton(onClick = { onHour((hour + 23) % 24) }, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Default.Remove, contentDescription = null)
+            Icon(Icons.Rounded.Remove, contentDescription = null)
         }
         Text(
             text = "%02d:00".format(hour),
@@ -202,7 +200,7 @@ private fun HourStepper(
             modifier = Modifier.padding(horizontal = 10.dp),
         )
         FilledTonalIconButton(onClick = { onHour((hour + 1) % 24) }, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Default.Add, contentDescription = null)
+            Icon(Icons.Rounded.Add, contentDescription = null)
         }
     }
 }

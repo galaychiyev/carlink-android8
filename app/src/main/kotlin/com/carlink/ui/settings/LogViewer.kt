@@ -2,6 +2,7 @@ package com.carlink.ui.settings
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,18 +21,18 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,8 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -59,13 +59,13 @@ import com.carlink.logging.LogBuffer
 import com.carlink.logging.LogCategory
 import com.carlink.logging.LogEntry
 import com.carlink.logging.Logger
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** What the viewer shows: the live in-memory buffer, or a saved log file. */
 sealed interface LogViewerSource {
@@ -204,11 +204,11 @@ internal fun LogViewerScreen(
         if (!isLive && !loading && filtered.isNotEmpty()) listState.scrollToItem(filtered.lastIndex)
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp)) {
         // Top bar
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.logviewer_back))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.logviewer_back))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -217,7 +217,7 @@ internal fun LogViewerScreen(
                             is LogViewerSource.Live -> stringResource(R.string.logviewer_title_live)
                             is LogViewerSource.SavedFile -> source.file.name
                         },
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                 )
                 Text(
@@ -226,10 +226,17 @@ internal fun LogViewerScreen(
                     color = colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(modifier = Modifier.width(12.dp))
+            SearchPill(
+                query = query,
+                onQueryChange = { query = it },
+                modifier = Modifier.weight(1.4f),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
             if (isLive) {
                 IconButton(onClick = { paused = !paused }) {
                     Icon(
-                        if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                        if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                         contentDescription =
                             stringResource(if (paused) R.string.logviewer_resume else R.string.logviewer_pause),
                     )
@@ -238,12 +245,13 @@ internal fun LogViewerScreen(
                     LogBuffer.clear()
                     entries = emptyList()
                 }) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = stringResource(R.string.logviewer_clear))
+                    Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.logviewer_clear))
                 }
             }
         }
 
         // Level chips + category chips (one scrollable row each)
+        Spacer(modifier = Modifier.height(4.dp))
         ChipRow {
             LevelFilter.entries.forEach { lf ->
                 ToggleChip(
@@ -283,40 +291,7 @@ internal fun LogViewerScreen(
             }
         }
 
-        // The search field cannot take focus until the user taps it, so opening the viewer
-        // never focuses it or pops up the keyboard (Compose otherwise gives initial focus to the
-        // first focusable when the window is not in touch mode, e.g. on head units with keys).
-        var searchActive by remember { mutableStateOf(false) }
-        val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-        LaunchedEffect(searchActive) { if (searchActive) searchFocus.requestFocus() }
-        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                placeholder = { Text(stringResource(R.string.logviewer_search)) },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .focusRequester(searchFocus)
-                        .focusProperties { canFocus = searchActive }
-                        .onFocusChanged { if (!it.isFocused && searchActive && it.hasFocus.not()) searchActive = false },
-            )
-            if (!searchActive) {
-                // Transparent tap catcher over the field: the first tap enables and focuses it.
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .clickable(
-                                interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                                indication = null,
-                            ) { searchActive = true },
-                )
-            }
-        }
-
+        Spacer(modifier = Modifier.height(6.dp))
         HorizontalDivider()
 
         Box(
@@ -338,10 +313,82 @@ internal fun LogViewerScreen(
     }
 }
 
+/**
+ * Slim search field for the top bar. It cannot take focus until the user taps it, so opening the
+ * viewer never focuses it or pops up the keyboard (Compose otherwise gives initial focus to the
+ * first focusable when the window is not in touch mode, e.g. on head units with keys).
+ */
+@Composable
+private fun SearchPill(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    var active by remember { mutableStateOf(false) }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(active) { if (active) focus.requestFocus() }
+    Row(
+        modifier =
+            modifier
+                .height(44.dp)
+                .background(colorScheme.surfaceContainerHighest, RoundedCornerShape(22.dp))
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null,
+                ) { active = true }
+                .padding(start = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Rounded.Search,
+            contentDescription = null,
+            tint = if (active) colorScheme.primary else colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (query.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.logviewer_search),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            androidx.compose.foundation.text.BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                // Disabled until tapped: taps then reach the row, which activates the field.
+                enabled = active,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colorScheme.onSurface),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colorScheme.primary),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focus)
+                        .focusProperties { canFocus = active },
+            )
+        }
+        if (query.isNotEmpty()) {
+            IconButton(onClick = { onQueryChange("") }) {
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.logviewer_clear),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.width(14.dp))
+        }
+    }
+}
+
 @Composable
 private fun ChipRow(content: @Composable () -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
     ) { content() }

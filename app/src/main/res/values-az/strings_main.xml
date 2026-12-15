@@ -22,8 +22,8 @@
     <string name="main_back_to_settings">Ayarlara qayıt</string>
     <string name="main_configure">Konfiqurasiya et</string>
     <string name="main_configure_box">Adapteri konfiqurasiya et</string>
-    <string name="main_disconnect_phone">Telefonun bağlantısını kəs</string>
-    <string name="main_disconnect_box">Adapterin bağlantısını kəs</string>
+    <string name="main_disconnect_phone">Telefonu ayır</string>
+    <string name="main_disconnect_box">Adapteri ayır</string>
     <string name="main_display_mode">Ekran rejimi</string>
     <string name="main_configure_display_mode">Ekran rejimini tənzimlə</string>
     <string name="main_reset_decoder">Dekoderi sıfırla</string>
@@ -55,4 +55,13 @@
     <string name="night_schedule">Saata görə</string>
     <string name="night_from">Başlanğıc</string>
     <string name="night_to">Son</string>
+    <string name="main_empty_connect_phone">Telefonu qoşun</string>
+    <string name="main_empty_connect_box">Əvvəlcə adapteri maqnitafonun USB-sinə taxın</string>
+    <string name="main_empty_wireless">Simsiz</string>
+    <string name="main_empty_wireless_hint">Telefonun Bluetooth siyahısından bu adı seçin</string>
+    <string name="main_empty_usb_hint">Telefonu kabellə adapterə qoşun</string>
+    <string name="main_adapter_unstable">Adapter tez-tez qopur. Kabeli və ya USB portu dəyişin.</string>
+    <string name="autostart_title">Avtomatik açılma</string>
+    <string name="autostart_on_hint">Maqnitafon başlayanda və adapter qoşulanda</string>
+    <string name="autostart_off_hint">Yalnız ikona toxunanda açılır</string>
 </resources>

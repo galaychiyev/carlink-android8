@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Uygulama güncellemesi</string>
+    <string name="update_check">Güncelleme kontrolü</string>
+    <string name="update_available">Güncelleme var</string>
+    <string name="update_installed">Yüklü sürüm: %1$s</string>
+    <string name="update_new_version">Yeni sürüm: %1$s</string>
+    <string name="update_checking">Kontrol ediliyor…</string>
+    <string name="update_up_to_date">En son sürümü kullanıyorsunuz.</string>
+    <string name="update_downloading">İndiriliyor: %%%1$d (%2$.1f / %3$.1f MB)</string>
+    <string name="update_ready">İndirme bitti. Yükle düğmesine basın ve açılan pencerede onaylayın.</string>
+    <string name="update_download">İndir</string>
+    <string name="update_install">Yükle</string>
+    <string name="update_retry">Tekrar dene</string>
+    <string name="update_close">Kapat</string>
+    <string name="update_error_network">GitHub\'a ulaşılamadı. İnternet bağlantısını ve cihazın tarih ve saatini kontrol edin.</string>
+    <string name="update_error_file">İndirilen dosya bozuk veya geçersiz. Tekrar deneyin.</string>
+    <string name="update_error_installer">Bu cihazda uygulama yükleyici bulunamadı.</string>
+</resources>

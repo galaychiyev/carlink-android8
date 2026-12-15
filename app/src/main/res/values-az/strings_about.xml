@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Haqqında</string>
+    <string name="about_version">Versiya</string>
+    <string name="about_developer">Hazırlayan</string>
+    <string name="about_email">E-poçt</string>
+    <string name="about_based_on">Əsasında hazırlanıb</string>
+</resources>

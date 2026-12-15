@@ -23,28 +23,32 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DisplaySettings
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.FullscreenExit
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.PhoneDisabled
-import androidx.compose.material.icons.filled.PowerOff
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SettingsInputComponent
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.VideoSettings
-import androidx.compose.material.icons.filled.WebAsset
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material3.Switch
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.PhoneDisabled
+import androidx.compose.material.icons.rounded.PowerOff
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Router
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.VideoSettings
+import androidx.compose.material.icons.rounded.WebAsset
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,6 +110,8 @@ enum class DashboardModal {
     RESET_BOX_CONFIRM,
     LANGUAGE,
     NIGHT_MODE,
+    UPDATE,
+    ABOUT,
     ;
 
     /** Where a dismiss (Cancel / scrim tap / back) lands. */
@@ -114,7 +120,9 @@ enum class DashboardModal {
             when (this) {
                 NONE, ADAPTER_ACTIONS, APP_CONTROL_ACTIONS -> NONE
                 ADAPTER_CONFIG -> ADAPTER_ACTIONS
-                DISPLAY_MODE, RESET_CLUSTER_CONFIRM, CLUSTER_NAV_OFF, CLOSE_APP_CONFIRM, RESET_BOX_CONFIRM, LANGUAGE, NIGHT_MODE -> APP_CONTROL_ACTIONS
+                DISPLAY_MODE, RESET_CLUSTER_CONFIRM, CLUSTER_NAV_OFF, CLOSE_APP_CONFIRM, RESET_BOX_CONFIRM,
+                LANGUAGE, NIGHT_MODE, UPDATE, ABOUT,
+                -> APP_CONTROL_ACTIONS
             }
 }
 
@@ -137,6 +145,8 @@ internal fun ActionDialog(
     title: String,
     icon: ImageVector,
     onDismiss: () -> Unit,
+    /** Optional control at the end of the title row. */
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -153,25 +163,26 @@ internal fun ActionDialog(
             modifier = Modifier.widthIn(max = dialogMaxWidth).fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
                         tint = colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(24.dp),
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleLarge,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f),
                     )
+                    trailing?.invoke()
                 }
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 content()
             }
         }
@@ -193,33 +204,64 @@ internal fun AdapterActionsDialog(
 ) {
     ActionDialog(
         title = stringResource(R.string.main_box_configuration),
-        icon = Icons.Default.SettingsInputComponent,
+        icon = Icons.Rounded.Router,
         onDismiss = onDismiss,
     ) {
         PrimaryActionButton(
             label = stringResource(R.string.main_configure),
-            icon = Icons.Default.Settings,
+            icon = Icons.Rounded.Settings,
             contentDescription = stringResource(R.string.main_configure_box),
             onClick = onConfigure,
         )
-        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        ControlButton(
-            label = stringResource(R.string.main_disconnect_phone),
-            icon = Icons.Default.PhoneDisabled,
-            severity = ButtonSeverity.WARNING,
-            enabled = session.isAdapterConnected && !isProcessing,
-            isProcessing = isProcessing,
-            onClick = onDisconnectPhone,
+        Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
+        ButtonPair(
+            first = { m ->
+                ControlButton(
+                    label = stringResource(R.string.main_disconnect_phone),
+                    icon = Icons.Rounded.PhoneDisabled,
+                    severity = ButtonSeverity.WARNING,
+                    enabled = session.isAdapterConnected && !isProcessing,
+                    isProcessing = isProcessing,
+                    onClick = onDisconnectPhone,
+                    modifier = m,
+                )
+            },
+            second = { m ->
+                ControlButton(
+                    label = stringResource(R.string.main_disconnect_box),
+                    icon = Icons.Rounded.PowerOff,
+                    severity = ButtonSeverity.DESTRUCTIVE,
+                    enabled = session.isAdapterConnected && !isProcessing,
+                    isProcessing = isProcessing,
+                    onClick = onDisconnectAdapter,
+                    modifier = m,
+                )
+            },
         )
-        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        ControlButton(
-            label = stringResource(R.string.main_disconnect_box),
-            icon = Icons.Default.PowerOff,
-            severity = ButtonSeverity.DESTRUCTIVE,
-            enabled = session.isAdapterConnected && !isProcessing,
-            isProcessing = isProcessing,
-            onClick = onDisconnectAdapter,
-        )
+    }
+}
+
+/** Two popup buttons side by side when their labels fit, stacked on narrow (portrait) panels. */
+@Composable
+private fun ButtonPair(
+    first: @Composable (Modifier) -> Unit,
+    second: @Composable (Modifier) -> Unit,
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (maxWidth >= 400.dp) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DashboardDimens.DialogGap),
+            ) {
+                first(Modifier.weight(1f))
+                second(Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(DashboardDimens.DialogGap)) {
+                first(Modifier)
+                second(Modifier)
+            }
+        }
     }
 }
 
@@ -238,8 +280,12 @@ internal fun AppControlActionsDialog(
     currentDisplayMode: DisplayMode,
     currentLanguage: AppLanguage,
     currentNight: NightSettings,
-    appVersion: String,
+    updateAvailable: Boolean,
+    autoStart: Boolean,
+    onAutoStart: (Boolean) -> Unit,
     isProcessing: Boolean,
+    onAbout: () -> Unit,
+    onUpdate: () -> Unit,
     onDisplayMode: () -> Unit,
     onLanguage: () -> Unit,
     onNightMode: () -> Unit,
@@ -251,34 +297,47 @@ internal fun AppControlActionsDialog(
 ) {
     ActionDialog(
         title = stringResource(R.string.main_app_control),
-        icon = Icons.Default.DisplaySettings,
+        icon = Icons.Rounded.Tune,
         onDismiss = onDismiss,
+        trailing = {
+            TextButton(onClick = onAbout, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(text = stringResource(R.string.about_title), style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(24.dp))
+            }
+        },
     ) {
-        PrimaryActionButton(
-            label = stringResource(R.string.main_display_mode),
-            icon =
-                when (currentDisplayMode) {
-                    DisplayMode.SYSTEM_UI_VISIBLE -> Icons.Default.FullscreenExit
-                    DisplayMode.STATUS_BAR_HIDDEN -> Icons.Default.Layers
-                    DisplayMode.NAV_BAR_HIDDEN -> Icons.Default.WebAsset
-                    DisplayMode.FULLSCREEN_IMMERSIVE -> Icons.Default.Fullscreen
-                },
-            contentDescription = stringResource(R.string.main_configure_display_mode),
-            onClick = onDisplayMode,
-        )
-        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        // Language + Night mode side by side when wide enough (keeps the popup within 600 px).
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val language: @Composable (Modifier) -> Unit = { m ->
+        AutoStartRow(checked = autoStart, onChange = onAutoStart)
+        Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
+        ButtonPair(
+            first = { m ->
                 PrimaryActionButton(
-                    label = stringResource(R.string.language_button, currentLanguage.nativeName),
-                    icon = Icons.Default.Language,
+                    label = stringResource(R.string.main_display_mode),
+                    icon =
+                        when (currentDisplayMode) {
+                            DisplayMode.SYSTEM_UI_VISIBLE -> Icons.Rounded.FullscreenExit
+                            DisplayMode.STATUS_BAR_HIDDEN -> Icons.Rounded.Layers
+                            DisplayMode.NAV_BAR_HIDDEN -> Icons.Rounded.WebAsset
+                            DisplayMode.FULLSCREEN_IMMERSIVE -> Icons.Rounded.Fullscreen
+                        },
+                    contentDescription = stringResource(R.string.main_configure_display_mode),
+                    onClick = onDisplayMode,
+                    modifier = m,
+                )
+            },
+            second = { m ->
+                PrimaryActionButton(
+                    label = currentLanguage.nativeName,
+                    icon = Icons.Rounded.Language,
                     contentDescription = stringResource(R.string.language_title),
                     onClick = onLanguage,
                     modifier = m,
                 )
-            }
-            val night: @Composable (Modifier) -> Unit = { m ->
+            },
+        )
+        Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
+        ButtonPair(
+            first = { m ->
                 PrimaryActionButton(
                     label =
                         if (currentNight.type == NightModeType.SCHEDULE) {
@@ -286,127 +345,113 @@ internal fun AppControlActionsDialog(
                         } else {
                             stringResource(currentNight.type.labelRes)
                         },
-                    icon = Icons.Default.DarkMode,
+                    icon = Icons.Rounded.DarkMode,
                     contentDescription = stringResource(R.string.night_title),
                     onClick = onNightMode,
                     modifier = m,
                 )
-            }
-            if (maxWidth >= 400.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
-                ) {
-                    language(Modifier.weight(1f))
-                    night(Modifier.weight(1f))
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap)) {
-                    language(Modifier)
-                    night(Modifier)
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-
-        // Reset Decoder + Reset Cluster side by side when the popup is wide enough for two
-        // labels without wrapping; stacked otherwise (compact portrait panels).
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val sideBySide = maxWidth >= 400.dp
-            if (sideBySide) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
-                ) {
-                    ControlButton(
-                        label = stringResource(R.string.main_reset_decoder),
-                        icon = Icons.Default.VideoSettings,
-                        severity = ButtonSeverity.WARNING,
-                        enabled = !isProcessing,
-                        isProcessing = isProcessing,
-                        onClick = onResetDecoder,
-                        modifier = Modifier.weight(1f),
-                    )
-                    ControlButton(
-                        label = stringResource(R.string.main_reset_cluster),
-                        icon = Icons.Default.Speed,
-                        severity = ButtonSeverity.WARNING,
-                        enabled = !isProcessing,
-                        isProcessing = isProcessing,
-                        onClick = onResetCluster,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap)) {
-                    ControlButton(
-                        label = stringResource(R.string.main_reset_decoder),
-                        icon = Icons.Default.VideoSettings,
-                        severity = ButtonSeverity.WARNING,
-                        enabled = !isProcessing,
-                        isProcessing = isProcessing,
-                        onClick = onResetDecoder,
-                    )
-                    ControlButton(
-                        label = stringResource(R.string.main_reset_cluster),
-                        icon = Icons.Default.Speed,
-                        severity = ButtonSeverity.WARNING,
-                        enabled = !isProcessing,
-                        isProcessing = isProcessing,
-                        onClick = onResetCluster,
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        // Reset Box + Close App: both destructive, both confirmed; side by side when wide enough.
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val resetBox: @Composable (Modifier) -> Unit = { m ->
+            },
+            second = { m ->
+                PrimaryActionButton(
+                    label = stringResource(if (updateAvailable) R.string.update_available else R.string.update_check),
+                    icon = Icons.Rounded.SystemUpdate,
+                    contentDescription = stringResource(R.string.update_title),
+                    onClick = onUpdate,
+                    modifier = m,
+                )
+            },
+        )
+        Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
+        ButtonPair(
+            first = { m ->
+                ControlButton(
+                    label = stringResource(R.string.main_reset_decoder),
+                    icon = Icons.Rounded.VideoSettings,
+                    severity = ButtonSeverity.WARNING,
+                    enabled = !isProcessing,
+                    isProcessing = isProcessing,
+                    onClick = onResetDecoder,
+                    modifier = m,
+                )
+            },
+            second = { m ->
+                ControlButton(
+                    label = stringResource(R.string.main_reset_cluster),
+                    icon = Icons.Rounded.Speed,
+                    severity = ButtonSeverity.WARNING,
+                    enabled = !isProcessing,
+                    isProcessing = isProcessing,
+                    onClick = onResetCluster,
+                    modifier = m,
+                )
+            },
+        )
+        Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
+        // Both destructive, both confirmed by the caller.
+        ButtonPair(
+            first = { m ->
                 ControlButton(
                     label = stringResource(R.string.main_reset_box),
-                    icon = Icons.Default.Usb,
+                    icon = Icons.Rounded.Usb,
                     severity = ButtonSeverity.DESTRUCTIVE,
                     enabled = !isProcessing,
                     isProcessing = isProcessing,
                     onClick = onResetBox,
                     modifier = m,
                 )
-            }
-            val closeApp: @Composable (Modifier) -> Unit = { m ->
+            },
+            second = { m ->
                 ControlButton(
                     label = stringResource(R.string.main_close_app),
-                    icon = Icons.Default.Close,
+                    icon = Icons.Rounded.Close,
                     severity = ButtonSeverity.DESTRUCTIVE,
                     enabled = !isProcessing,
                     isProcessing = isProcessing,
                     onClick = onCloseApp,
                     modifier = m,
                 )
-            }
-            if (maxWidth >= 400.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
-                ) {
-                    resetBox(Modifier.weight(1f))
-                    closeApp(Modifier.weight(1f))
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap)) {
-                    resetBox(Modifier)
-                    closeApp(Modifier)
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
-        Text(
-            text = "Carlink v$appVersion",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            },
         )
+    }
+}
+
+/** "Open automatically" switch; the whole row is the touch target. */
+@Composable
+private fun AutoStartRow(
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        checked = checked,
+        onCheckedChange = onChange,
+        modifier = Modifier.fillMaxWidth().heightIn(min = DashboardDimens.DialogButtonHeight),
+        shape = CarButtonStyle.shape,
+        color = colorScheme.surfaceContainerHighest,
+        contentColor = colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.PowerSettingsNew,
+                contentDescription = null,
+                tint = colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.autostart_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(if (checked) R.string.autostart_on_hint else R.string.autostart_off_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Switch(checked = checked, onCheckedChange = null)
+        }
     }
 }
 
@@ -419,23 +464,26 @@ internal fun PrimaryActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalButton(
+    Button(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().heightIn(min = AutomotiveDimens.ButtonMinHeight),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = DashboardDimens.DialogButtonHeight),
+        shape = CarButtonStyle.shape,
+        colors = CarButtonStyle.neutral(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(AutomotiveDimens.IconSize),
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -444,9 +492,9 @@ internal fun PrimaryActionButton(
  * Material 3 action button for the control popups. Swaps its leading icon for a
  * [LoadingSpinner] while [isProcessing] is true, with a fade+scale transition.
  *
- * Colors come from [severity]: DESTRUCTIVE uses the error container (solid [Button]);
- * WARNING uses the tertiary container ([FilledTonalButton]). Fills the available width and
- * uses [AutomotiveDimens.ButtonMinHeight] as a MINIMUM (not a fixed height) so a label that
+ * All buttons share the neutral container; [severity] only colors the icon (coral or amber), so a
+ * popup is not a wall of colored blocks. Fills the available width and
+ * uses [DashboardDimens.DialogButtonHeight] as a MINIMUM (not a fixed height) so a label that
  * has to wrap on a narrow panel grows the button instead of clipping.
  *
  * Caller contract:
@@ -466,10 +514,10 @@ internal fun ControlButton(
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val spinnerColor =
+    val accent =
         when (severity) {
-            ButtonSeverity.DESTRUCTIVE -> colorScheme.onErrorContainer
-            ButtonSeverity.WARNING -> colorScheme.onTertiaryContainer
+            ButtonSeverity.DESTRUCTIVE -> colorScheme.error
+            ButtonSeverity.WARNING -> colorScheme.tertiary
         }
     val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
         AnimatedContent(
@@ -478,54 +526,32 @@ internal fun ControlButton(
             label = "iconTransition",
         ) { processing ->
             if (processing) {
-                LoadingSpinner(size = 24.dp, color = spinnerColor)
+                LoadingSpinner(size = 24.dp, color = accent)
             } else {
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
+                    tint = if (enabled) accent else LocalContentColor.current,
                     modifier = Modifier.size(24.dp),
                 )
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
     }
-    val buttonModifier = modifier.fillMaxWidth().heightIn(min = AutomotiveDimens.ButtonMinHeight)
-    val padding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
-
-    when (severity) {
-        ButtonSeverity.DESTRUCTIVE ->
-            Button(
-                onClick = onClick,
-                enabled = enabled && !isProcessing,
-                modifier = buttonModifier,
-                colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.errorContainer,
-                        contentColor = colorScheme.onErrorContainer,
-                    ),
-                contentPadding = padding,
-                content = content,
-            )
-
-        ButtonSeverity.WARNING ->
-            FilledTonalButton(
-                onClick = onClick,
-                enabled = enabled && !isProcessing,
-                modifier = buttonModifier,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor = colorScheme.tertiaryContainer,
-                        contentColor = colorScheme.onTertiaryContainer,
-                    ),
-                contentPadding = padding,
-                content = content,
-            )
-    }
+    Button(
+        onClick = onClick,
+        enabled = enabled && !isProcessing,
+        modifier = modifier.fillMaxWidth().heightIn(min = DashboardDimens.DialogButtonHeight),
+        shape = CarButtonStyle.shape,
+        colors = CarButtonStyle.neutral(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        content = content,
+    )
 }

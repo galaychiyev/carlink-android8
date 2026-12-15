@@ -5,10 +5,6 @@
     <string name="logs_save_to_file">Save logs to file</string>
     <string name="logs_save_to_file_desc">Store app logs in private storage for debugging</string>
     <string name="logs_log_level">Log Level</string>
-    <string name="logs_status">Status</string>
-    <string name="logs_status_logging">Logging:</string>
-    <string name="logs_enabled">Enabled</string>
-    <string name="logs_disabled">Disabled</string>
     <string name="logs_status_log_files">Log files:</string>
     <string name="logs_total_size">Total size:</string>
     <string name="logs_current_file">Current file:</string>
@@ -22,9 +18,6 @@
     <string name="logs_enable_anyway">Enable Anyway</string>
     <string name="logs_cancel">Cancel</string>
     <string name="logs_delete_dialog_title">Delete Log File</string>
-    <string name="logs_files_to_delete">Files to delete:</string>
-    <string name="logs_one_file">1 file</string>
-    <string name="logs_permanent_deletion">Permanent Deletion</string>
     <string name="logs_permanent_deletion_text">This file will be permanently deleted from your device. This action cannot be undone.</string>
     <string name="logs_delete_file">Delete File</string>
     <string name="logs_select_log_level">Select Log Level</string>

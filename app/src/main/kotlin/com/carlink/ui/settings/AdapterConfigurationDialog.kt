@@ -2,9 +2,7 @@ package com.carlink.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,30 +19,29 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.AspectRatio
-import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Hd
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.PhoneInTalk
-import androidx.compose.material.icons.filled.Radio
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.SettingsInputComponent
-import androidx.compose.material.icons.filled.SignalCellularAlt
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Hd
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhoneInTalk
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Router
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -78,7 +75,6 @@ import com.carlink.CarlinkManager
 import com.carlink.R
 import com.carlink.logging.logInfo
 import com.carlink.logging.logWarn
-import com.carlink.ui.theme.AutomotiveDimens
 import com.carlink.util.WindowMetricsCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +110,8 @@ fun AdapterConfigurationDialog(
     adapterConfigPreference: AdapterConfigPreference,
     carlinkManager: CarlinkManager?,
     currentDisplayMode: DisplayMode,
+    /** False while no box is on USB: choices are then only saved, and the name cannot be changed. */
+    boxConnected: Boolean,
     onDismiss: () -> Unit,
     onReinitAdapter: () -> Unit = {},
 ) {
@@ -244,7 +242,7 @@ fun AdapterConfigurationDialog(
     LaunchedEffect(savedGpsForwarding) { selectedGpsForwarding = savedGpsForwarding }
     LaunchedEffect(savedClusterNavigation) { selectedClusterNavigation = savedClusterNavigation }
     LaunchedEffect(savedBoxName) { editedBoxName = savedBoxName }
-    val boxNameChanged = editedBoxName.trim().isNotEmpty() && sanitizeBoxName(editedBoxName) != savedBoxName
+    val boxNameChanged = boxConnected && editedBoxName.trim().isNotEmpty() && sanitizeBoxName(editedBoxName) != savedBoxName
 
     // Track if any changes were made.
     // NOTE (stale): the old one-liner here claimed "All adapter configuration changes require
@@ -277,42 +275,34 @@ fun AdapterConfigurationDialog(
             modifier = Modifier.widthIn(max = dialogMaxWidth),
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(16.dp),
             ) {
                 // Header with icon and title
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Default.SettingsInputComponent,
+                        imageVector = Icons.Rounded.Router,
                         contentDescription = null,
                         tint = colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(24.dp),
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.adapter_title),
                         style =
-                            MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                            ),
+                            MaterialTheme.typography.titleLarge,
                     )
                 }
 
+                if (!boxConnected) {
+                    Text(
+                        text = stringResource(R.string.adapter_offline_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.tertiary,
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
-
-                // Subtitle.
-                // HAZARD (stale UX copy — misleading to end users): this string is pending a
-                // product-copy update. Audio/Visual-only changes take the Tier-2 in-place
-                // reinit path (no app restart). Only Misc changes (GPS/WiFi/ClusterNav)
-                // actually restart the app. DO NOT edit the string here without product sign-off.
-                Text(
-                    text = stringResource(R.string.adapter_subtitle_restart),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
 
                 // Tab bar for configuration categories
                 var selectedTabIndex by remember { mutableIntStateOf(0) }
@@ -335,7 +325,7 @@ fun AdapterConfigurationDialog(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Scrollable content area — shows settings for selected tab
                 Column(
@@ -343,7 +333,7 @@ fun AdapterConfigurationDialog(
                         Modifier
                             .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     when (selectedTabIndex) {
                         // ===== Audio Tab =====
@@ -351,8 +341,7 @@ fun AdapterConfigurationDialog(
                             // Audio Source Configuration Option
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_audio_source_title),
-                                description = stringResource(R.string.adapter_audio_source_desc),
-                                icon = Icons.AutoMirrored.Filled.VolumeUp,
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
                             ) {
                                 // Audio source selection buttons
                                 Row(
@@ -362,7 +351,7 @@ fun AdapterConfigurationDialog(
                                     // Bluetooth button
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_audio_source_bluetooth),
-                                        icon = Icons.Default.Bluetooth,
+                                        icon = Icons.Rounded.Bluetooth,
                                         isSelected = selectedAudioSource == AudioSourceConfig.BLUETOOTH,
                                         onClick = { selectedAudioSource = AudioSourceConfig.BLUETOOTH },
                                         modifier = Modifier.weight(1f),
@@ -371,7 +360,7 @@ fun AdapterConfigurationDialog(
                                     // Adapter button
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_audio_source_box),
-                                        icon = Icons.Default.Usb,
+                                        icon = Icons.Rounded.Usb,
                                         isSelected = selectedAudioSource == AudioSourceConfig.ADAPTER,
                                         onClick = { selectedAudioSource = AudioSourceConfig.ADAPTER },
                                         modifier = Modifier.weight(1f),
@@ -379,7 +368,7 @@ fun AdapterConfigurationDialog(
                                 }
 
                                 // Current selection indicator
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         when (selectedAudioSource) {
@@ -387,15 +376,14 @@ fun AdapterConfigurationDialog(
                                             AudioSourceConfig.ADAPTER -> stringResource(R.string.adapter_audio_source_box_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
 
                             // Microphone Source Configuration
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_mic_source_title),
-                                description = stringResource(R.string.adapter_mic_source_desc),
-                                icon = Icons.Default.Mic,
+                                icon = Icons.Rounded.Mic,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -403,20 +391,20 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_mic_source_radio),
-                                        icon = Icons.Default.Radio,
+                                        icon = Icons.Rounded.Radio,
                                         isSelected = selectedMicSource == MicSourceConfig.APP,
                                         onClick = { selectedMicSource = MicSourceConfig.APP },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_mic_source_phone),
-                                        icon = Icons.Default.PhoneAndroid,
+                                        icon = Icons.Rounded.PhoneAndroid,
                                         isSelected = selectedMicSource == MicSourceConfig.PHONE,
                                         onClick = { selectedMicSource = MicSourceConfig.PHONE },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         when (selectedMicSource) {
@@ -424,7 +412,7 @@ fun AdapterConfigurationDialog(
                                             MicSourceConfig.PHONE -> stringResource(R.string.adapter_mic_source_phone_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
 
@@ -439,8 +427,7 @@ fun AdapterConfigurationDialog(
                             // Media Delay Configuration
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_media_delay_title),
-                                description = stringResource(R.string.adapter_media_delay_desc),
-                                icon = Icons.Default.Timer,
+                                icon = Icons.Rounded.Timer,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -448,34 +435,34 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_media_delay_low),
-                                        icon = Icons.Default.Timer,
+                                        icon = null,
                                         isSelected = selectedMediaDelay == MediaDelayConfig.LOW,
                                         onClick = { selectedMediaDelay = MediaDelayConfig.LOW },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_media_delay_medium),
-                                        icon = Icons.Default.Timer,
+                                        icon = null,
                                         isSelected = selectedMediaDelay == MediaDelayConfig.MEDIUM,
                                         onClick = { selectedMediaDelay = MediaDelayConfig.MEDIUM },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_media_delay_standard),
-                                        icon = Icons.Default.Timer,
+                                        icon = null,
                                         isSelected = selectedMediaDelay == MediaDelayConfig.STANDARD,
                                         onClick = { selectedMediaDelay = MediaDelayConfig.STANDARD },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_media_delay_high),
-                                        icon = Icons.Default.Timer,
+                                        icon = null,
                                         isSelected = selectedMediaDelay == MediaDelayConfig.HIGH,
                                         onClick = { selectedMediaDelay = MediaDelayConfig.HIGH },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         when (selectedMediaDelay) {
@@ -485,7 +472,7 @@ fun AdapterConfigurationDialog(
                                             MediaDelayConfig.HIGH -> stringResource(R.string.adapter_media_delay_high_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -506,7 +493,7 @@ fun AdapterConfigurationDialog(
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_video_resolution_title),
                                 description = stringResource(R.string.adapter_video_resolution_desc),
-                                icon = Icons.Default.AspectRatio,
+                                icon = Icons.Rounded.AspectRatio,
                             ) {
                                 // Auto option button
                                 val autoLabel =
@@ -562,7 +549,7 @@ fun AdapterConfigurationDialog(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         if (selectedVideoResolution.isAuto) {
@@ -571,7 +558,7 @@ fun AdapterConfigurationDialog(
                                             stringResource(R.string.adapter_resolution_lower_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
 
                                 // Android Auto warning for low resolutions
@@ -592,8 +579,7 @@ fun AdapterConfigurationDialog(
                             // to the adapter until a FULL init. See HAZARD above for details.
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_frame_rate_title),
-                                description = stringResource(R.string.adapter_frame_rate_desc),
-                                icon = Icons.Default.Speed,
+                                icon = Icons.Rounded.Speed,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -601,20 +587,20 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_fps_30),
-                                        icon = Icons.Default.Speed,
+                                        icon = Icons.Rounded.Speed,
                                         isSelected = selectedFps == FpsConfig.FPS_30,
                                         onClick = { selectedFps = FpsConfig.FPS_30 },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_fps_60),
-                                        icon = Icons.Default.Speed,
+                                        icon = Icons.Rounded.Speed,
                                         isSelected = selectedFps == FpsConfig.FPS_60,
                                         onClick = { selectedFps = FpsConfig.FPS_60 },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         when (selectedFps) {
@@ -622,7 +608,7 @@ fun AdapterConfigurationDialog(
                                             FpsConfig.FPS_60 -> stringResource(R.string.adapter_fps_60_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
 
@@ -630,7 +616,7 @@ fun AdapterConfigurationDialog(
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_drive_side_title),
                                 description = stringResource(R.string.adapter_drive_side_desc),
-                                icon = Icons.Default.DirectionsCar,
+                                icon = Icons.Rounded.DirectionsCar,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -638,37 +624,19 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_drive_side_left),
-                                        icon = Icons.Default.DirectionsCar,
+                                        icon = Icons.Rounded.DirectionsCar,
                                         isSelected = selectedHandDrive == HandDriveConfig.LEFT,
                                         onClick = { selectedHandDrive = HandDriveConfig.LEFT },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_drive_side_right),
-                                        icon = Icons.Default.DirectionsCar,
+                                        icon = Icons.Rounded.DirectionsCar,
                                         isSelected = selectedHandDrive == HandDriveConfig.RIGHT,
                                         onClick = { selectedHandDrive = HandDriveConfig.RIGHT },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                // HAZARD — PLACEHOLDER COPY shipping to end users.
-                                // Both strings are ambiguous/incorrect:
-                                //   LEFT  -> "Driving on the Right Side"  (LHD, but the copy
-                                //           reads as a location hint rather than LHD label)
-                                //   RIGHT -> "Driving on the wrong side"  (joke placeholder)
-                                // These must be replaced with proper user-facing copy before
-                                // release. Do NOT change the strings here without product
-                                // sign-off; only flagged for visibility.
-                                Text(
-                                    text =
-                                        when (selectedHandDrive) {
-                                            HandDriveConfig.LEFT -> stringResource(R.string.adapter_drive_side_left_hint)
-                                            HandDriveConfig.RIGHT -> stringResource(R.string.adapter_drive_side_right_hint)
-                                        },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
-                                )
                             }
                         }
 
@@ -677,12 +645,16 @@ fun AdapterConfigurationDialog(
                             // WiFi + Bluetooth name the adapter advertises (one name for both)
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_box_name_title),
-                                description = stringResource(R.string.adapter_box_name_desc),
-                                icon = Icons.Default.Bluetooth,
+                                description =
+                                    stringResource(
+                                        if (boxConnected) R.string.adapter_box_name_desc else R.string.adapter_box_name_offline,
+                                    ),
+                                icon = Icons.Rounded.Bluetooth,
                             ) {
                                 androidx.compose.material3.OutlinedTextField(
                                     value = editedBoxName,
                                     onValueChange = { editedBoxName = filterBoxNameInput(it) },
+                                    enabled = boxConnected,
                                     singleLine = true,
                                     isError = editedBoxName.trim().isEmpty(),
                                     placeholder = { Text(DEFAULT_BOX_NAME) },
@@ -702,8 +674,7 @@ fun AdapterConfigurationDialog(
                             // GPS Forwarding Configuration
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_gps_title),
-                                description = stringResource(R.string.adapter_gps_desc),
-                                icon = Icons.Default.LocationOn,
+                                icon = Icons.Rounded.LocationOn,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -711,20 +682,20 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_option_off),
-                                        icon = Icons.Default.LocationOn,
+                                        icon = Icons.Rounded.LocationOn,
                                         isSelected = !selectedGpsForwarding,
                                         onClick = { selectedGpsForwarding = false },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_option_on),
-                                        icon = Icons.Default.LocationOn,
+                                        icon = Icons.Rounded.LocationOn,
                                         isSelected = selectedGpsForwarding,
                                         onClick = { selectedGpsForwarding = true },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         if (selectedGpsForwarding) {
@@ -733,15 +704,14 @@ fun AdapterConfigurationDialog(
                                             stringResource(R.string.adapter_gps_disabled_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
 
                             // Cluster Navigation Configuration
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_cluster_title),
-                                description = stringResource(R.string.adapter_cluster_desc),
-                                icon = Icons.Default.Map,
+                                icon = Icons.Rounded.Map,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -749,20 +719,20 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_option_off),
-                                        icon = Icons.Default.Map,
+                                        icon = Icons.Rounded.Map,
                                         isSelected = !selectedClusterNavigation,
                                         onClick = { selectedClusterNavigation = false },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_option_enabled),
-                                        icon = Icons.Default.Map,
+                                        icon = Icons.Rounded.Map,
                                         isSelected = selectedClusterNavigation,
                                         onClick = { selectedClusterNavigation = true },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         if (selectedClusterNavigation) {
@@ -771,15 +741,14 @@ fun AdapterConfigurationDialog(
                                             stringResource(R.string.adapter_cluster_disabled_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
 
                             // WiFi Band Configuration
                             ConfigurationOptionCard(
                                 title = stringResource(R.string.adapter_wifi_title),
-                                description = stringResource(R.string.adapter_wifi_desc),
-                                icon = Icons.Default.Wifi,
+                                icon = Icons.Rounded.Wifi,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -787,20 +756,20 @@ fun AdapterConfigurationDialog(
                                 ) {
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_wifi_5ghz),
-                                        icon = Icons.Default.Speed,
+                                        icon = Icons.Rounded.Speed,
                                         isSelected = selectedWifiBand == WiFiBandConfig.BAND_5GHZ,
                                         onClick = { selectedWifiBand = WiFiBandConfig.BAND_5GHZ },
                                         modifier = Modifier.weight(1f),
                                     )
                                     AudioSourceButton(
                                         label = stringResource(R.string.adapter_wifi_24ghz),
-                                        icon = Icons.Default.SignalCellularAlt,
+                                        icon = Icons.Rounded.SignalCellularAlt,
                                         isSelected = selectedWifiBand == WiFiBandConfig.BAND_24GHZ,
                                         onClick = { selectedWifiBand = WiFiBandConfig.BAND_24GHZ },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text =
                                         when (selectedWifiBand) {
@@ -808,7 +777,7 @@ fun AdapterConfigurationDialog(
                                             WiFiBandConfig.BAND_24GHZ -> stringResource(R.string.adapter_wifi_24ghz_hint)
                                         },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.primary,
+                                    color = colorScheme.onSurfaceVariant,
                                 )
                             }
 
@@ -819,17 +788,15 @@ fun AdapterConfigurationDialog(
 
                             FilledTonalButton(
                                 onClick = { showRebootDialog = true },
-                                enabled = carlinkManager != null,
-                                modifier = Modifier.fillMaxWidth().height(AutomotiveDimens.ButtonMinHeight),
-                                colors =
-                                    ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = colorScheme.tertiaryContainer,
-                                        contentColor = colorScheme.onTertiaryContainer,
-                                    ),
+                                enabled = carlinkManager != null && boxConnected,
+                                modifier = Modifier.fillMaxWidth().height(DashboardDimens.DialogButtonHeight),
+                                shape = CarButtonStyle.shape,
+                                colors = CarButtonStyle.neutral(),
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.RestartAlt,
+                                    imageVector = Icons.Rounded.RestartAlt,
                                     contentDescription = null,
+                                    tint = colorScheme.tertiary,
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -845,7 +812,7 @@ fun AdapterConfigurationDialog(
                                     onDismissRequest = { showRebootDialog = false },
                                     icon = {
                                         Icon(
-                                            imageVector = Icons.Default.RestartAlt,
+                                            imageVector = Icons.Rounded.RestartAlt,
                                             contentDescription = null,
                                             tint = colorScheme.tertiary,
                                         )
@@ -878,7 +845,7 @@ fun AdapterConfigurationDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Footer with action buttons. The three buttons are declared as slots so the
                 // arrangement can adapt to the dialog width: side by side when there is room,
@@ -936,6 +903,8 @@ fun AdapterConfigurationDialog(
 
                     val applyButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                     Button(
+                        shape = CarButtonStyle.shape,
+                        colors = CarButtonStyle.primary(),
                         onClick = {
                             logWarn(
                                 "[UI_ACTION] Adapter Config: Apply clicked" +
@@ -991,6 +960,13 @@ fun AdapterConfigurationDialog(
                                     )
                                     // A new WiFi/BT name only takes effect after the adapter reboots.
                                     val needsReboot = selectedGpsForwarding != savedGpsForwarding || boxNameChanged
+                                    if (boxNameChanged && carlinkManager != null) {
+                                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                            carlinkManager.sendBoxName(sanitizeBoxName(editedBoxName))
+                                        }
+                                        // Let the box write it to flash before it is told to reboot.
+                                        kotlinx.coroutines.delay(1_000)
+                                    }
                                     carlinkManager?.stop(reboot = needsReboot)
                                     val launchIntent =
                                         context.packageManager
@@ -1037,7 +1013,7 @@ fun AdapterConfigurationDialog(
                         enabled = hasChanges,
                     ) {
                         Icon(
-                            imageVector = if (miscChanged) Icons.Default.RestartAlt else Icons.Default.Refresh,
+                            imageVector = if (miscChanged) Icons.Rounded.RestartAlt else Icons.Rounded.Refresh,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -1096,8 +1072,8 @@ private val STACKED_ACTIONS_MAX_WIDTH = 360.dp
 @Composable
 internal fun ConfigurationOptionCard(
     title: String,
-    description: String,
     icon: ImageVector,
+    description: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -1108,7 +1084,7 @@ internal fun ConfigurationOptionCard(
         color = colorScheme.surfaceContainerHighest,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(12.dp),
         ) {
             // Header row with icon and title
             Row(
@@ -1130,16 +1106,16 @@ internal fun ConfigurationOptionCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            if (description != null) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
 
-            // Description
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Option content
             content()
@@ -1158,7 +1134,7 @@ internal fun ConfigurationOptionCard(
 @Composable
 private fun AudioSourceButton(
     label: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1170,16 +1146,8 @@ private fun AudioSourceButton(
         targetValue = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceContainer,
         label = "backgroundColor",
     )
-    val borderWidth by animateDpAsState(
-        targetValue = if (isSelected) 2.dp else 1.dp,
-        label = "borderWidth",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.outline,
-        label = "borderColor",
-    )
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
+        targetValue = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
         label = "contentColor",
     )
     val iconScale by animateFloatAsState(
@@ -1189,36 +1157,33 @@ private fun AudioSourceButton(
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(AutomotiveDimens.ButtonMinHeight),
+        modifier = modifier.height(48.dp),
         shape = MaterialTheme.shapes.medium,
         color = backgroundColor,
-        border =
-            BorderStroke(
-                width = borderWidth,
-                color = borderColor,
-            ),
     ) {
-        Column(
+        Row(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                    .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = contentColor,
-                modifier =
-                    Modifier
-                        .size(24.dp)
-                        .graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                        },
-            )
-            Spacer(modifier = Modifier.height(4.dp))
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier =
+                        Modifier
+                            .size(20.dp)
+                            .graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                            },
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
             Text(
                 text = label,
                 style =
@@ -1252,16 +1217,8 @@ private fun ResolutionButton(
         targetValue = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceContainer,
         label = "backgroundColor",
     )
-    val borderWidth by animateDpAsState(
-        targetValue = if (isSelected) 2.dp else 1.dp,
-        label = "borderWidth",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.outline,
-        label = "borderColor",
-    )
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
+        targetValue = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
         label = "contentColor",
     )
 
@@ -1270,11 +1227,6 @@ private fun ResolutionButton(
         modifier = modifier.height(48.dp),
         shape = MaterialTheme.shapes.medium,
         color = backgroundColor,
-        border =
-            BorderStroke(
-                width = borderWidth,
-                color = borderColor,
-            ),
     ) {
         Row(
             modifier =

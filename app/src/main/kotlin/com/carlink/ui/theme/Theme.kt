@@ -2,7 +2,9 @@ package com.carlink.ui.theme
 
 import android.app.Activity
 import android.os.Build
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -31,7 +33,7 @@ import androidx.core.view.WindowCompat
 private val DarkColorScheme =
     darkColorScheme(
         // Primary colors - Dark teal/cyan based on #003E49
-        primary = Color(0xFF5FD5ED), // Light cyan for primary actions
+        primary = Color(0xFF76C7D6), // Soft cyan: icons, links, selection (not large fills)
         onPrimary = Color(0xFF003640), // Dark teal text on primary
         primaryContainer = Color(0xFF004E5C), // Medium teal container
         onPrimaryContainer = Color(0xFFB5EEFF), // Light cyan text on container
@@ -61,7 +63,7 @@ private val DarkColorScheme =
         surfaceContainerLow = Color(0xFF171D1E),
         surfaceContainerLowest = Color(0xFF090F10),
         surfaceVariant = Color(0xFF30393A), // Same as surfaceContainerHighest — design smell: two semantically distinct M3 roles collapsed to one hex. Future: split them.
-        onSurfaceVariant = Color(0xFF889394), // Outline color for secondary text
+        onSurfaceVariant = Color(0xFFAAB5B6), // Secondary text, light enough to read at a glance
         // Outline colors - Borders and dividers
         outline = Color(0xFF889394),
         outlineVariant = Color(0xFF3F484A),
@@ -126,9 +128,19 @@ fun CarlinkTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = CarlinkTypography,
+        shapes = CarlinkShapes,
         content = content,
     )
 }
+
+/** Corner radii: controls share [Shapes.medium], cards and dialogs share [Shapes.extraLarge]. */
+val CarlinkShapes =
+    Shapes(
+        small = RoundedCornerShape(12.dp),
+        medium = RoundedCornerShape(14.dp),
+        large = RoundedCornerShape(20.dp),
+        extraLarge = RoundedCornerShape(22.dp),
+    )
 
 /**
  * App typography. Intentionally overrides only three roles (displayLarge, titleLarge,

@@ -18,9 +18,14 @@ a few features. All credit for the original work goes to the original author.
   be opened in the same viewer.
 - **Adapter WiFi/Bluetooth name** can be changed (Box Configuration → Misc).
 - **Dashboard** shows the phone connection name, the connected adapter and the live status.
+- **In-app updates**: checks this repository's releases once a day and on demand, then downloads
+  and opens the installer (App Control → Check for updates).
+- **Open automatically** (App Control, off by default) at head unit start and when the adapter
+  connects, without covering an open reverse camera.
+- **Night mode** by schedule for head units without a headlight signal.
 - The patched `ARMiPhoneIAP2` adapter binary is **not** pushed to the adapter any more
   (factory firmware is used). The Android Auto GPS fix script is kept.
-- Version **1.0.0**, package name `az.carlink`.
+- Package name `az.carlink`, own version numbers.
 
 Full list of changes and removed files: [release notes](release-notes/).
 

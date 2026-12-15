@@ -1,9 +1,9 @@
 package com.carlink.ui.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.carlink.BuildConfig
 
@@ -28,9 +28,9 @@ enum class SettingsTab(
     val icon: ImageVector,
 ) {
     // Order determines tab display order in the navigation rail.
-    PHONES("Phones", Icons.Default.PhoneAndroid),
-    CONTROL("Control", Icons.Default.Settings),
-    LOGS("Logs", Icons.AutoMirrored.Filled.Article),
+    PHONES("Phones", Icons.Rounded.PhoneAndroid),
+    CONTROL("Control", Icons.Rounded.Settings),
+    LOGS("Logs", Icons.AutoMirrored.Rounded.Article),
     ;
 
     companion object {

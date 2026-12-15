@@ -8,10 +8,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,18 +30,18 @@ internal fun LanguageDialog(
 ) {
     ActionDialog(
         title = stringResource(R.string.language_title),
-        icon = Icons.Default.Language,
+        icon = Icons.Rounded.Language,
         onDismiss = onDismiss,
     ) {
         AppLanguage.entries.forEachIndexed { index, language ->
-            if (index > 0) Spacer(modifier = Modifier.height(DashboardDimens.ButtonGap))
+            if (index > 0) Spacer(modifier = Modifier.height(DashboardDimens.DialogGap))
             val selected = language == currentLanguage
-            val modifier = Modifier.fillMaxWidth().heightIn(min = AutomotiveDimens.ButtonMinHeight)
-            val padding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+            val modifier = Modifier.fillMaxWidth().heightIn(min = DashboardDimens.DialogButtonHeight)
+            val padding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
             val content: @Composable () -> Unit = {
                 if (selected) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = Icons.Rounded.Check,
                         contentDescription = null,
                         modifier = Modifier.size(AutomotiveDimens.IconSize),
                     )
@@ -51,9 +50,9 @@ internal fun LanguageDialog(
                 Text(text = language.nativeName, style = MaterialTheme.typography.titleMedium)
             }
             if (selected) {
-                Button(onClick = { onSelect(language) }, modifier = modifier, contentPadding = padding) { content() }
+                Button(shape = CarButtonStyle.shape, colors = CarButtonStyle.primary(), onClick = { onSelect(language) }, modifier = modifier, contentPadding = padding) { content() }
             } else {
-                FilledTonalButton(onClick = { onSelect(language) }, modifier = modifier, contentPadding = padding) { content() }
+                Button(shape = CarButtonStyle.shape, colors = CarButtonStyle.neutral(), onClick = { onSelect(language) }, modifier = modifier, contentPadding = padding) { content() }
             }
         }
     }

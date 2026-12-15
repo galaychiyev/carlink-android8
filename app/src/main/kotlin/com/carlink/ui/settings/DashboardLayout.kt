@@ -116,6 +116,10 @@ object DashboardDimens {
     /** Gap between stacked action buttons. */
     val ButtonGap: Dp = 12.dp
 
+    /** Popups are denser than the dashboard itself so they stay small on a 600 px screen. */
+    val DialogButtonHeight: Dp = 56.dp
+    val DialogGap: Dp = 8.dp
+
     /** Narrowest a device tile in the horizontal list may get (fits a 2-line name + Remove). */
     val TileMinWidth: Dp = 220.dp
 
@@ -142,9 +146,9 @@ object DashboardDimens {
  * [itemCount] tiles.
  *
  * When everything fits, an integer number of [DashboardDimens.TilePreferredWidth]-ish tiles
- * fills the row exactly (no half-empty trailing gap). When the list OVERFLOWS, the tiles are
- * sized so that half of the next one peeks in at the end — the standard carousel
- * affordance that tells the user the row scrolls (an exactly-filled row of N tiles looks
+ * fills the row exactly (no half-empty trailing gap). When the list OVERFLOWS, as many tiles
+ * as fit at the minimum width stay fully visible and a strip of the next one peeks in at the
+ * end — the standard carousel affordance that tells the user the row scrolls (an exactly-filled row of N tiles looks
  * final even when N+2 devices exist). Clamped to [DashboardDimens.TileMinWidth]..
  * [TileMaxWidth]; when the clamp kicks in the row simply scrolls.
  */
@@ -158,7 +162,7 @@ fun deviceTileWidth(
     // If every tile fits at the minimum width, show them all (no half-cut "peek" tile on narrow
     // panes such as a 1024x600 head unit, where two tiles would otherwise be 1.5 visible).
     val minColumns = ((rowWidth + gap) / (DashboardDimens.TileMinWidth + gap)).toInt().coerceAtLeast(1)
-    val columns = if (itemCount in (preferredColumns + 1)..minColumns) itemCount else preferredColumns
+    val columns = if (itemCount > preferredColumns) minOf(itemCount, minColumns) else preferredColumns
     val stretched =
         if (itemCount > columns) {
             (rowWidth - gap * columns) / (columns + PEEK_FRACTION)
@@ -169,4 +173,4 @@ fun deviceTileWidth(
 }
 
 /** How much of the first off-screen tile stays visible when the device row overflows. */
-private const val PEEK_FRACTION = 0.5f
+private const val PEEK_FRACTION = 0.2f

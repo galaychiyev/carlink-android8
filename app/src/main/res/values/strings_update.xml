@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">App update</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_available">Update available</string>
+    <string name="update_installed">Installed version: %1$s</string>
+    <string name="update_new_version">New version: %1$s</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version.</string>
+    <string name="update_downloading">Downloading: %1$d%% (%2$.1f / %3$.1f MB)</string>
+    <string name="update_ready">Download finished. Press Install and confirm in the next window.</string>
+    <string name="update_download">Download</string>
+    <string name="update_install">Install</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_close">Close</string>
+    <string name="update_error_network">Could not reach GitHub. Check the internet connection and the date and time of the head unit.</string>
+    <string name="update_error_file">The downloaded file is damaged or not valid. Try again.</string>
+    <string name="update_error_installer">No app installer was found on this device.</string>
+</resources>

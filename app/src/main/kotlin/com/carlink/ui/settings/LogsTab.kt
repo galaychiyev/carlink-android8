@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,21 +27,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.SaveAlt
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -276,42 +277,35 @@ internal fun LogsTabContent(
                     .widthIn(max = maxContentWidth)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            androidx.compose.material3.Button(
-                onClick = { viewerSource = LogViewerSource.Live },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DashboardDimens.DialogGap),
             ) {
-                Icon(imageVector = Icons.Default.Visibility, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.logviewer_open_live),
-                    style = MaterialTheme.typography.titleMedium,
+                LogsActionButton(
+                    label = stringResource(R.string.logviewer_open_live),
+                    icon = Icons.Rounded.Visibility,
+                    primary = true,
+                    onClick = { viewerSource = LogViewerSource.Live },
+                    modifier = Modifier.weight(1f),
                 )
-            }
-
-            androidx.compose.material3.FilledTonalButton(
-                onClick = { exportAllLauncher.launch(null) },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-            ) {
-                Icon(imageVector = Icons.Default.Usb, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.logs_export_all),
-                    style = MaterialTheme.typography.titleMedium,
+                LogsActionButton(
+                    label = stringResource(R.string.logs_export_all),
+                    icon = Icons.Rounded.Usb,
+                    primary = false,
+                    onClick = { exportAllLauncher.launch(null) },
+                    modifier = Modifier.weight(1f),
                 )
             }
 
             LoggingControlCard(
                 title = stringResource(R.string.logs_file_logging_title),
-                icon = Icons.AutoMirrored.Filled.Article,
+                icon = Icons.AutoMirrored.Rounded.Article,
             ) {
                 Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -319,10 +313,9 @@ internal fun LogsTabContent(
                             text = stringResource(R.string.logs_save_to_file),
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = stringResource(R.string.logs_save_to_file_desc),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = colorScheme.onSurfaceVariant,
                         )
                     }
@@ -353,50 +346,40 @@ internal fun LogsTabContent(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-                Column {
-                    Text(
-                        text = stringResource(R.string.logs_log_level),
-                        style =
-                            MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Medium,
-                            ),
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Surface(
-                        onClick = { showLogLevelDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        color = colorScheme.surfaceContainerHighest,
-                        border = BorderStroke(1.dp, colorScheme.outline),
+                Surface(
+                    onClick = { showLogLevelDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small,
+                    color = colorScheme.surfaceContainerHighest,
+                ) {
+                    Row(
+                        modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(currentLogLevel.displayNameRes),
-                                    style =
-                                        MaterialTheme.typography.titleMedium.copy(
-                                            fontWeight = FontWeight.Medium,
-                                        ),
-                                    color = currentLogLevel.color,
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = stringResource(currentLogLevel.descriptionRes),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = colorScheme.onSurfaceVariant,
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.logs_log_level),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = stringResource(currentLogLevel.descriptionRes),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant,
                             )
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(currentLogLevel.displayNameRes),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = currentLogLevel.color,
+                        )
+                        Icon(
+                            imageVector = Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 
@@ -409,45 +392,20 @@ internal fun LogsTabContent(
                 val currentFileSize = fileLogManager.getCurrentLogFileSize()
 
                 if (isLoggingEnabled || logFiles.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        color = colorScheme.surfaceContainerHighest,
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = stringResource(R.string.logs_status),
-                                style =
-                                    MaterialTheme.typography.labelLarge.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                    ),
-                                color = colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            FileLoggingStatusRow(
-                                label = stringResource(R.string.logs_status_logging),
-                                value =
-                                    stringResource(
-                                        if (isLoggingEnabled) R.string.logs_enabled else R.string.logs_disabled,
-                                    ),
-                            )
-                            FileLoggingStatusRow(
-                                label = stringResource(R.string.logs_status_log_files),
-                                value = logFiles.size.toString(),
-                            )
-                            FileLoggingStatusRow(
-                                label = stringResource(R.string.logs_total_size),
-                                value = formatBytes(totalSize),
-                            )
+                    val parts =
+                        buildList {
+                            add("${stringResource(R.string.logs_status_log_files)} ${logFiles.size}")
+                            add("${stringResource(R.string.logs_total_size)} ${formatBytes(totalSize)}")
                             if (isLoggingEnabled && currentFileSize > 0) {
-                                FileLoggingStatusRow(
-                                    label = stringResource(R.string.logs_current_file),
-                                    value = formatBytes(currentFileSize),
-                                )
+                                add("${stringResource(R.string.logs_current_file)} ${formatBytes(currentFileSize)}")
                             }
                         }
-                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = parts.joinToString("  •  "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
@@ -455,7 +413,7 @@ internal fun LogsTabContent(
             if (logFiles.isNotEmpty()) {
                 LoggingControlCard(
                     title = stringResource(R.string.logs_log_files_title),
-                    icon = Icons.Default.Folder,
+                    icon = Icons.Rounded.Folder,
                 ) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -545,7 +503,7 @@ internal fun LogsTabContent(
             onDismissRequest = { showDebugWarningDialog = false },
             icon = {
                 Icon(
-                    imageVector = Icons.Default.Warning,
+                    imageVector = Icons.Rounded.Warning,
                     contentDescription = null,
                     tint = colorScheme.error,
                 )
@@ -567,10 +525,8 @@ internal fun LogsTabContent(
                             showDebugWarningDialog = false
                         }
                     },
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = colorScheme.error,
-                        ),
+                    shape = CarButtonStyle.shape,
+                    colors = CarButtonStyle.danger(),
                 ) {
                     Text(stringResource(R.string.logs_enable_anyway))
                 }
@@ -594,136 +550,43 @@ internal fun LogsTabContent(
                 tonalElevation = 6.dp,
             ) {
                 Column(
-                    modifier = Modifier.padding(28.dp),
+                    modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Default.DeleteForever,
+                            imageVector = Icons.Rounded.DeleteForever,
                             contentDescription = null,
                             tint = colorScheme.error,
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(24.dp),
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
                             text = stringResource(R.string.logs_delete_dialog_title),
-                            style =
-                                MaterialTheme.typography.headlineSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
+                            style = MaterialTheme.typography.titleLarge,
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        color = colorScheme.surfaceContainerHighest,
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.logs_files_to_delete),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    text = stringResource(R.string.logs_one_file),
-                                    style =
-                                        MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Medium,
-                                        ),
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.logs_total_size),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colorScheme.onSurfaceVariant,
-                                )
-                                Text(
-                                    text = fileSizeStr,
-                                    style =
-                                        MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.Medium,
-                                        ),
-                                )
-                            }
-                        }
-                    }
+                    Text(
+                        text = file.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = fileSizeStr,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.logs_permanent_deletion_text),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
+                    )
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // File name box
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        color = colorScheme.surfaceContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Description,
-                                contentDescription = null,
-                                tint = colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = file.name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.small,
-                        color = colorScheme.errorContainer.copy(alpha = 0.4f),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Warning,
-                                    contentDescription = null,
-                                    tint = colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = stringResource(R.string.logs_permanent_deletion),
-                                    style =
-                                        MaterialTheme.typography.titleSmall.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                        ),
-                                    color = colorScheme.onErrorContainer,
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = stringResource(R.string.logs_permanent_deletion_text),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colorScheme.onErrorContainer,
-                                lineHeight = MaterialTheme.typography.bodySmall.lineHeight * 1.4,
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -746,14 +609,11 @@ internal fun LogsTabContent(
                                 showDeleteDialog = null
                             },
                             modifier = Modifier.weight(2f),
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = colorScheme.error,
-                                    contentColor = colorScheme.onError,
-                                ),
+                            shape = CarButtonStyle.shape,
+                    colors = CarButtonStyle.danger(),
                         ) {
                             Icon(
-                                imageVector = Icons.Default.DeleteForever,
+                                imageVector = Icons.Rounded.DeleteForever,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -815,34 +675,31 @@ private fun LogLevelSelectorDialog(
             Column(
                 modifier =
                     Modifier
-                        .padding(28.dp)
+                        .padding(16.dp)
                         .verticalScroll(rememberScrollState()),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Tune,
+                        imageVector = Icons.Rounded.Tune,
                         contentDescription = null,
                         tint = colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(24.dp),
                     )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = stringResource(R.string.logs_select_log_level),
-                        style =
-                            MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                            ),
+                        style = MaterialTheme.typography.titleLarge,
                     )
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Two columns with specific preset order
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     // Left column
                     Column(modifier = Modifier.weight(1f)) {
@@ -852,7 +709,7 @@ private fun LogLevelSelectorDialog(
                                 isSelected = preset == currentLevel,
                                 onClick = { onSelectLevel(preset) },
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
                     }
                     // Right column
@@ -863,12 +720,10 @@ private fun LogLevelSelectorDialog(
                                 isSelected = preset == currentLevel,
                                 onClick = { onSelectLevel(preset) },
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
 
                 // Cancel button aligned right
                 Row(
@@ -905,13 +760,10 @@ private fun LogPresetChip(
         shape = MaterialTheme.shapes.medium,
         color = if (isSelected) preset.color.copy(alpha = 0.15f) else colorScheme.surfaceContainerHighest,
         border =
-            BorderStroke(
-                width = if (isSelected) 2.dp else 1.dp,
-                color = if (isSelected) preset.color else colorScheme.outline,
-            ),
+            if (isSelected) BorderStroke(2.dp, preset.color) else null,
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -933,7 +785,7 @@ private fun LogPresetChip(
             ) {
                 if (isSelected) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = Icons.Rounded.Check,
                         contentDescription = null,
                         tint = colorScheme.surface,
                         modifier = Modifier.size(14.dp),
@@ -952,7 +804,6 @@ private fun LogPresetChip(
                         ),
                     color = preset.color,
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(preset.descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
@@ -979,10 +830,11 @@ private fun LoggingControlCard(
 
     Card(
         modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(12.dp),
         ) {
             // Header row
             Row(
@@ -997,17 +849,14 @@ private fun LoggingControlCard(
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = title,
-                    style =
-                        MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                        ),
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             content()
         }
@@ -1042,11 +891,11 @@ private fun LogFileItem(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(12.dp),
+                    .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Default.Description,
+                imageVector = Icons.Rounded.Description,
                 contentDescription = null,
                 tint = colorScheme.primary,
                 modifier = Modifier.size(24.dp),
@@ -1058,13 +907,12 @@ private fun LogFileItem(
                 Text(
                     text = file.name,
                     style =
-                        MaterialTheme.typography.bodyLarge.copy(
+                        MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Medium,
                         ),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
-                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "${formatFileSize(file.length())} • ${dateFormat.format(Date(file.lastModified()))}",
                     style = MaterialTheme.typography.bodySmall,
@@ -1076,7 +924,7 @@ private fun LogFileItem(
 
             IconButton(onClick = onView) {
                 Icon(
-                    imageVector = Icons.Default.Visibility,
+                    imageVector = Icons.Rounded.Visibility,
                     contentDescription = stringResource(R.string.logviewer_open_file),
                     tint = colorScheme.primary,
                     modifier = Modifier.size(24.dp),
@@ -1088,7 +936,7 @@ private fun LogFileItem(
                 enabled = isExportEnabled,
             ) {
                 Icon(
-                    imageVector = Icons.Default.SaveAlt,
+                    imageVector = Icons.Rounded.SaveAlt,
                     contentDescription = stringResource(R.string.logs_export),
                     tint = if (isExportEnabled) colorScheme.primary else colorScheme.onSurface.copy(alpha = 0.38f),
                     modifier = Modifier.size(24.dp),
@@ -1097,7 +945,7 @@ private fun LogFileItem(
 
             IconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = Icons.Default.DeleteOutline,
+                    imageVector = Icons.Rounded.DeleteOutline,
                     contentDescription = stringResource(R.string.logs_delete),
                     tint = colorScheme.error,
                     modifier = Modifier.size(24.dp),
@@ -1107,35 +955,36 @@ private fun LogFileItem(
     }
 }
 
-/**
- * Label/value row used in the Status panel (logging state, file count, sizes).
- * Spaces label and value to opposite ends of the available width.
- */
+/** One of the two page-level actions (open the viewer / export everything). */
 @Composable
-private fun FileLoggingStatusRow(
+private fun LogsActionButton(
     label: String,
-    value: String,
+    icon: ImageVector,
+    primary: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = DashboardDimens.DialogButtonHeight),
+        shape = MaterialTheme.shapes.medium,
+        colors = if (primary) CarButtonStyle.primary() else CarButtonStyle.neutral(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = value,
-            style =
-                MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Medium,
-                ),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
     }
 }

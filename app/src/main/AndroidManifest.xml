@@ -14,6 +14,10 @@
     <!-- Required by connectedDevice foreground service type on Android 14+ -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- In-app updates: read GitHub releases, download the APK, open the system installer. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <!-- Cluster CarAppService draws into the host-provided render surface. Verified on
@@ -112,6 +116,16 @@
                 android:name="distractionOptimized"
                 android:value="true" />
         </activity>
+
+        <!-- Opens the app when the head unit starts (only if switched on in App Control). -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
 
         <!-- USB attach trampoline: invisible, never brings the app over another app
              (e.g. the reverse camera) when the adapter re-enumerates. -->

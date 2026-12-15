@@ -1,6 +1,7 @@
 package com.carlink
 
 import android.Manifest
+import androidx.lifecycle.lifecycleScope
 import androidx.core.content.pm.PackageInfoCompat
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
@@ -215,6 +216,7 @@ class MainActivity : ComponentActivity() {
                             )
                             // Notify CarlinkManager of the detachment (null-safe)
                             carlinkManager?.onUsbDeviceDetached()
+                            com.carlink.usb.UsbStability.onAdapterDetached()
                         }
                     }
                 }
@@ -233,6 +235,7 @@ class MainActivity : ComponentActivity() {
 
         // Initialize logging
         initializeLogging()
+        com.carlink.platform.CameraInUse.watch(this)
 
         // Apply cluster service component state before Templates Host discovers it
         AdapterConfigPreference.getInstance(this).applyClusterComponentState(this)
@@ -266,6 +269,14 @@ class MainActivity : ComponentActivity() {
 
         // Register USB detachment receiver for immediate disconnect detection
         registerUsbDetachReceiver()
+
+        // App updates: at most one silent check a day, retried while there is no internet.
+        lifecycleScope.launch {
+            while (true) {
+                com.carlink.update.AppUpdater.autoCheck(this@MainActivity)
+                kotlinx.coroutines.delay(30 * 60 * 1000L)
+            }
+        }
 
         // Launch CarAppActivity to trigger Templates Host → cluster binding chain.
         // Skipped entirely when cluster navigation is disabled — no reason to start

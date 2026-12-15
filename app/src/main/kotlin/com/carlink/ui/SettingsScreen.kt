@@ -4,7 +4,6 @@ import android.content.pm.PackageManager
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,25 +27,24 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Article
-import androidx.compose.material.icons.filled.Cast
-import androidx.compose.material.icons.filled.DisplaySettings
-import androidx.compose.material.icons.filled.SettingsInputComponent
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Router
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,16 +74,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carlink.AutoStart
 import com.carlink.CarlinkManager
 import com.carlink.R
+import com.carlink.ui.settings.UpdateDialog
+import com.carlink.update.AppUpdater
+import com.carlink.update.update
 import com.carlink.logging.FileLogManager
 import com.carlink.logging.logInfo
 import com.carlink.logging.logWarn
 import com.carlink.protocol.PhoneType
 import com.carlink.ui.settings.AdapterActionsDialog
+import com.carlink.ui.settings.AboutDialog
 import com.carlink.ui.settings.AdapterConfigPreference
 import com.carlink.ui.settings.AdapterConfigurationDialog
 import com.carlink.ui.settings.AppControlActionsDialog
+import com.carlink.ui.settings.CarButtonStyle
 import com.carlink.ui.settings.DashboardDimens
 import com.carlink.ui.settings.DashboardLayout
 import com.carlink.ui.settings.DashboardModal
@@ -101,7 +105,6 @@ import com.carlink.ui.settings.SettingsTab
 import com.carlink.ui.settings.classifyDashboardLayout
 import com.carlink.ui.settings.rememberDeviceTileMinHeight
 import com.carlink.ui.settings.rememberSessionSnapshot
-import com.carlink.ui.theme.AutomotiveDimens
 import com.carlink.util.DebugProps
 import kotlinx.coroutines.launch
 
@@ -176,6 +179,7 @@ fun SettingsScreen(
         }
 
     val session by rememberSessionSnapshot(carlinkManager)
+    var autoStart by remember { mutableStateOf(AutoStart.isEnabled(context)) }
 
     var page by remember { mutableStateOf(DashboardPage.HOME) }
     var modal by remember { mutableStateOf(DashboardModal.NONE) }
@@ -199,6 +203,8 @@ fun SettingsScreen(
         initialValue = displayModeInitial,
     )
     val currentLanguage by remember { LanguagePreference.flow(context) }.collectAsStateWithLifecycle()
+    val updateState by AppUpdater.state.collectAsStateWithLifecycle()
+    val updateAvailable = updateState.update != null
     val currentNight by remember { com.carlink.ui.settings.NightModePreference.flow(context) }.collectAsStateWithLifecycle()
     val adapterConfigPreference = remember { AdapterConfigPreference.getInstance(context) }
     // Reactive (was a one-shot remember{} snapshot that went stale after toggling the setting
@@ -234,8 +240,17 @@ fun SettingsScreen(
     val currentResetConnection by rememberUpdatedState(resetConnection)
 
     val callbacks =
-        remember(carlinkManager, onReturnToProjection) {
+        remember(carlinkManager, onReturnToProjection, updateAvailable) {
             DashboardCallbacks(
+                onUpdate =
+                    if (updateAvailable) {
+                        {
+                            haptic()
+                            modal = DashboardModal.UPDATE
+                        }
+                    } else {
+                        null
+                    },
                 onReturnToProjection =
                     onReturnToProjection?.let { returnToProjection ->
                         {
@@ -360,8 +375,18 @@ fun SettingsScreen(
                 currentDisplayMode = currentDisplayMode,
                 currentLanguage = currentLanguage,
                 currentNight = currentNight,
-                appVersion = appVersion,
+                updateAvailable = updateAvailable,
+                autoStart = autoStart,
+                onAutoStart = {
+                    AutoStart.setEnabled(context, it)
+                    autoStart = it
+                },
                 isProcessing = isProcessing,
+                onUpdate = {
+                    if (!updateAvailable) AppUpdater.checkNow(context)
+                    modal = DashboardModal.UPDATE
+                },
+                onAbout = { modal = DashboardModal.ABOUT },
                 onDisplayMode = { modal = DashboardModal.DISPLAY_MODE },
                 onLanguage = { modal = DashboardModal.LANGUAGE },
                 onNightMode = { modal = DashboardModal.NIGHT_MODE },
@@ -388,6 +413,7 @@ fun SettingsScreen(
                 adapterConfigPreference = adapterConfigPreference,
                 carlinkManager = carlinkManager,
                 currentDisplayMode = currentDisplayMode,
+                boxConnected = session.connectedBoxName != null,
                 // The dialog reports Cancel, Default, outside-tap AND Apply-completion through
                 // the same onDismiss, so all of them step back to the Adapter popup; the
                 // Tier-2 reinit path below closes everything (the composition is rebuilt anyway).
@@ -418,6 +444,25 @@ fun SettingsScreen(
                 },
             )
 
+        DashboardModal.ABOUT ->
+            AboutDialog(
+                appVersion = appVersion,
+                newVersion = updateState.update?.version,
+                onUpdate = { modal = DashboardModal.UPDATE },
+                onDismiss = { modal = modal.parent },
+            )
+
+        DashboardModal.UPDATE ->
+            UpdateDialog(
+                state = updateState,
+                appVersion = appVersion,
+                onCheck = { AppUpdater.checkNow(context) },
+                onDownload = { AppUpdater.download(context) },
+                onCancelDownload = { AppUpdater.cancelDownload() },
+                onInstall = { AppUpdater.install(context) },
+                onDismiss = { modal = DashboardModal.NONE },
+            )
+
         DashboardModal.NIGHT_MODE ->
             com.carlink.ui.settings.NightModeDialog(
                 current = currentNight,
@@ -442,7 +487,7 @@ fun SettingsScreen(
         DashboardModal.RESET_CLUSTER_CONFIRM ->
             AlertDialog(
                 onDismissRequest = { modal = modal.parent },
-                icon = { Icon(imageVector = Icons.Default.Speed, contentDescription = null, tint = colorScheme.tertiary) },
+                icon = { Icon(imageVector = Icons.Rounded.Speed, contentDescription = null, tint = colorScheme.tertiary) },
                 title = { Text(stringResource(R.string.main_reset_cluster_title)) },
                 text = {
                     Text(stringResource(R.string.main_reset_cluster_message))
@@ -466,7 +511,7 @@ fun SettingsScreen(
         DashboardModal.CLUSTER_NAV_OFF ->
             AlertDialog(
                 onDismissRequest = { modal = modal.parent },
-                icon = { Icon(imageVector = Icons.Default.Speed, contentDescription = null, tint = colorScheme.onSurfaceVariant) },
+                icon = { Icon(imageVector = Icons.Rounded.Speed, contentDescription = null, tint = colorScheme.onSurfaceVariant) },
                 title = { Text(stringResource(R.string.main_cluster_nav_off_title)) },
                 text = {
                     Text(stringResource(R.string.main_cluster_nav_off_message))
@@ -528,6 +573,8 @@ fun SettingsScreen(
  */
 @Stable
 private class DashboardCallbacks(
+    /** Non-null only while a newer app version is known. */
+    val onUpdate: (() -> Unit)?,
     val onReturnToProjection: (() -> Unit)?,
     val onAdapterConfiguration: () -> Unit,
     val onAppControl: () -> Unit,
@@ -664,7 +711,7 @@ private fun LandscapeDashboard(
                     modifier = Modifier.padding(vertical = DashboardDimens.CardPadding),
                     contentPadding = PaddingValues(horizontal = DashboardDimens.CardPadding),
                     tileHeight = tileHeight,
-                    header = { DevicesSectionLabel(inset = DashboardDimens.CardPadding) },
+                    header = { DevicesSectionLabel(session.adapterName, inset = DashboardDimens.CardPadding) },
                 )
             }
             Spacer(modifier = Modifier.height(labelBalance))
@@ -810,7 +857,7 @@ private fun BoxyDashboard(
                     modifier = Modifier.padding(vertical = DashboardDimens.CardPadding),
                     contentPadding = PaddingValues(horizontal = DashboardDimens.CardPadding),
                     tileHeight = if (measured) tileHeight else null,
-                    header = { DevicesSectionLabel(inset = DashboardDimens.CardPadding) },
+                    header = { DevicesSectionLabel(session.adapterName, inset = DashboardDimens.CardPadding) },
                 )
             }
         }
@@ -878,7 +925,7 @@ private fun PortraitDashboard(
                 session = session,
                 layout = DashboardLayout.PORTRAIT,
                 contentPadding = PaddingValues(DashboardDimens.CardPadding),
-                header = { DevicesSectionLabel() },
+                header = { DevicesSectionLabel(session.adapterName) },
             )
         }
         Spacer(modifier = Modifier.height(controlsBalance))
@@ -888,24 +935,12 @@ private fun PortraitDashboard(
 // ==================== Shared building blocks ====================
 
 /**
- * Live connection block in the title slot — "Connect Phone to:" / the adapter's advertised
- * WiFi/BT name / the current phase string ("Searching for box...", "Waiting for phone...",
- * "Streaming", "Reconnecting (2/5)...") — in place of the app name, which told the user
- * nothing. Both values come from the [SessionSnapshot] poll ([CarlinkManager.statusText],
- * [CarlinkManager.adapterName]) because the manager's single-slot callback belongs to
- * MainScreen. No Back button: this screen is the app's base, there is nothing behind it to go
- * back to. Returning to a hidden projection is a first-class action button instead (see
- * [DashboardCallbacks.onReturnToProjection]).
+ * Live connection block in the title slot: which box is connected, the current phase
+ * ("Searching for box...", "Streaming", ...) with a state dot, and Reconnect while no box session
+ * is up. Values come from the [SessionSnapshot] poll because the manager's single-slot callback
+ * belongs to MainScreen. The name to pick on the phone is shown in the devices card instead.
  *
- * Shown whenever the dashboard is, including over a hidden live projection — the phase line
- * then simply reads "Streaming" next to the Return button, which is the state the user wants
- * confirmed there. No extra hide logic.
- *
- * Height is constant for a given name: the phase line reserves two lines (several phases wrap
- * at the LANDSCAPE rail's minimum width), so a phase flipping between one and two lines never
- * re-measures the header — BOXY/PORTRAIT size their body from it and LANDSCAPE mirrors it
- * under the buttons. Name and label are single-line with ellipsis; the name is user-set and
- * unbounded.
+ * The phase line reserves two lines, so a phase that wraps never re-measures the header.
  */
 @Composable
 private fun DashboardHeader(
@@ -922,25 +957,7 @@ private fun DashboardHeader(
         modifier = modifier,
         horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-        // Line 1: "Connect Phone to:  <BT/WiFi name>" side by side.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.main_connect_phone_to),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = session.adapterName,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
-        // Line 2: "Connected Box:  <dongle name>" (or "not connected").
+        // Line 1: "Connected Box:  <dongle name>" (or "not connected").
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.main_connected_box),
@@ -964,7 +981,7 @@ private fun DashboardHeader(
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
-        // Line 3: colored state dot + live status (red = no box, amber = connecting, green = streaming).
+        // Line 2: colored state dot + live status (red = no box, amber = connecting, green = streaming).
         Row(verticalAlignment = Alignment.Top) {
             Box(
                 modifier =
@@ -985,20 +1002,40 @@ private fun DashboardHeader(
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
+        if (session.adapterUnstable) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.medium)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Warning,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(24.dp),
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = stringResource(R.string.main_adapter_unstable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+        }
         // Big reconnect action while no box session is up (box not found / gave up / unplugged).
         if (onReconnect != null && session.state == CarlinkManager.State.DISCONNECTED) {
             Spacer(modifier = Modifier.height(8.dp))
-            Button(
+            DashboardActionButton(
+                label = stringResource(R.string.main_reconnect),
+                icon = Icons.Rounded.Refresh,
                 onClick = onReconnect,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.main_reconnect),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
+                tone = ActionTone.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -1040,14 +1077,28 @@ private fun SectionLabel(text: String) {
 }
 
 /**
- * "Known devices" label + gap, composed inside the devices card above the tiles/rows. [inset]
- * is the horizontal padding that lines it up with the first tile when the tile row's own
- * content padding (which the label does not get) supplies the card's side padding.
+ * "Known devices" label + gap, composed inside the devices card above the tiles/rows, with the
+ * Wi-Fi/Bluetooth name to pick when adding another phone at its end. (With no known phones the
+ * list shows that name itself, large, and this label is not composed.) [inset] is the horizontal
+ * padding that lines it up with the first tile when the tile row's own content padding (which
+ * the label does not get) supplies the card's side padding.
  */
 @Composable
-private fun DevicesSectionLabel(inset: Dp = 0.dp) {
+private fun DevicesSectionLabel(
+    adapterName: String,
+    inset: Dp = 0.dp,
+) {
     Column(modifier = Modifier.padding(horizontal = inset)) {
-        SectionLabel(stringResource(R.string.main_known_devices))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.weight(1f)) { SectionLabel(stringResource(R.string.main_known_devices)) }
+            Text(
+                text = "${stringResource(R.string.main_connect_phone_to)} $adapterName",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Spacer(modifier = Modifier.height(12.dp))
     }
 }
@@ -1079,7 +1130,6 @@ private fun DashboardCard(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
     )
 }
@@ -1096,7 +1146,7 @@ private enum class ActionTone {
     DESTRUCTIVE,
 }
 
-/** One dashboard-level entry point, styled per [tone]. */
+/** One dashboard-level entry point: a flat menu row (icon + label at the start), styled per [tone]. */
 @Composable
 private fun DashboardActionButton(
     label: String,
@@ -1106,37 +1156,30 @@ private fun DashboardActionButton(
     tone: ActionTone = ActionTone.NEUTRAL,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    FilledTonalButton(
+    Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = AutomotiveDimens.ButtonMinHeight),
+        modifier = modifier.heightIn(min = DashboardDimens.DialogButtonHeight),
+        shape = CarButtonStyle.shape,
         colors =
             when (tone) {
-                ActionTone.NEUTRAL -> ButtonDefaults.filledTonalButtonColors()
-                ActionTone.PRIMARY ->
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor = colorScheme.primary,
-                        contentColor = colorScheme.onPrimary,
-                    )
-                ActionTone.DESTRUCTIVE ->
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor = colorScheme.errorContainer,
-                        contentColor = colorScheme.onErrorContainer,
-                    )
+                ActionTone.PRIMARY -> CarButtonStyle.primary()
+                ActionTone.NEUTRAL, ActionTone.DESTRUCTIVE -> CarButtonStyle.neutral()
             },
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(AutomotiveDimens.IconSize),
+            tint = if (tone == ActionTone.DESTRUCTIVE) colorScheme.error else colorScheme.primary,
+            modifier = Modifier.size(24.dp),
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -1164,11 +1207,12 @@ private fun returnToProjectionLabel(phoneType: PhoneType?): Int =
 private fun DashboardCallbacks.actions(session: SessionSnapshot): List<DashboardAction> =
     buildList {
         onReturnToProjection?.let {
-            add(DashboardAction(returnToProjectionLabel(session.phoneType), Icons.Default.Cast, it, ActionTone.PRIMARY))
+            add(DashboardAction(returnToProjectionLabel(session.phoneType), Icons.Rounded.Cast, it, ActionTone.PRIMARY))
         }
-        add(DashboardAction(R.string.main_box_configuration, Icons.Default.SettingsInputComponent, onAdapterConfiguration))
-        add(DashboardAction(R.string.main_app_control, Icons.Default.DisplaySettings, onAppControl))
-        onLogs?.let { add(DashboardAction(R.string.main_logs, Icons.AutoMirrored.Filled.Article, it)) }
+        add(DashboardAction(R.string.main_box_configuration, Icons.Rounded.Router, onAdapterConfiguration))
+        add(DashboardAction(R.string.main_app_control, Icons.Rounded.Tune, onAppControl))
+        onLogs?.let { add(DashboardAction(R.string.main_logs, Icons.AutoMirrored.Rounded.Article, it)) }
+        onUpdate?.let { add(DashboardAction(R.string.update_available, Icons.Rounded.SystemUpdate, it)) }
         // Reset Box lives in App Control (with confirmation) so it can't be hit by accident.
     }
 
@@ -1213,7 +1257,7 @@ private fun ActionGrid(
         val buttonWidth = (maxWidth - DashboardDimens.ButtonGap * (columns - 1)) / columns
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(DashboardDimens.ButtonGap),
+            verticalArrangement = Arrangement.spacedBy(DashboardDimens.DialogGap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             actions.chunked(columns).forEach { rowActions ->
@@ -1243,20 +1287,20 @@ private fun LogsPage(
     val context = LocalContext.current
     Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalIconButton(onClick = onBack, modifier = Modifier.size(AutomotiveDimens.ButtonMinHeight)) {
+            FilledTonalIconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.main_back_to_settings),
-                    modifier = Modifier.size(AutomotiveDimens.IconSize),
+                    modifier = Modifier.size(24.dp),
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.main_logs),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -41,6 +41,7 @@ import com.carlink.protocol.MultiTouchAction
 import com.carlink.protocol.NaviFocusMessage
 import com.carlink.protocol.PeerBluetoothAddressMessage
 import com.carlink.protocol.PhaseMessage
+import com.carlink.protocol.FileAddress
 import com.carlink.protocol.PhoneType
 import com.carlink.protocol.PluggedMessage
 import com.carlink.protocol.SessionTokenMessage
@@ -1330,6 +1331,29 @@ class CarlinkManager(
 
         dumpUnknownSummary()
         setState(State.DISCONNECTED)
+    }
+
+    /**
+     * Write a new WiFi/BT name to the connected box. The box only picks it up when it boots, so
+     * this has to go out BEFORE the reboot; the name sent by the next start() would come too late
+     * and only show up after one more restart. Blocking USB writes: call off the main thread.
+     *
+     * @return false when no box is connected or a write failed.
+     */
+    fun sendBoxName(name: String): Boolean {
+        val driver = adapterDriver ?: return false
+        val renamed = config.copy(boxName = name)
+        val sent =
+            driver.send(MessageSerializer.serializeString(name, FileAddress.BOX_NAME)) &&
+                driver.send(
+                    MessageSerializer.serializeBoxSettings(
+                        renamed,
+                        surfaceWidth = actualSurfaceWidth,
+                        surfaceHeight = actualSurfaceHeight,
+                    ),
+                )
+        logInfo("[DEVICE] New box name sent before reboot: ok=$sent", tag = Logger.Tags.ADAPTR)
+        return sent
     }
 
     /**

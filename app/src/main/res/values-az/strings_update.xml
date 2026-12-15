@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Tətbiq yeniləməsi</string>
+    <string name="update_check">Yeniləməni yoxla</string>
+    <string name="update_available">Yeniləmə var</string>
+    <string name="update_installed">Quraşdırılmış versiya: %1$s</string>
+    <string name="update_new_version">Yeni versiya: %1$s</string>
+    <string name="update_checking">Yoxlanılır…</string>
+    <string name="update_up_to_date">Ən son versiyadan istifadə edirsiniz.</string>
+    <string name="update_downloading">Yüklənir: %1$d%% (%2$.1f / %3$.1f MB)</string>
+    <string name="update_ready">Yükləmə bitdi. Quraşdır düyməsini basın və açılan pəncərədə təsdiqləyin.</string>
+    <string name="update_download">Yüklə</string>
+    <string name="update_install">Quraşdır</string>
+    <string name="update_retry">Yenidən yoxla</string>
+    <string name="update_close">Bağla</string>
+    <string name="update_error_network">GitHub-a qoşulmaq olmadı. İnterneti və maqnitafonun tarix və saatını yoxlayın.</string>
+    <string name="update_error_file">Yüklənən fayl zədəlidir və ya yararsızdır. Yenidən yoxlayın.</string>
+    <string name="update_error_installer">Bu cihazda quraşdırıcı tapılmadı.</string>
+</resources>

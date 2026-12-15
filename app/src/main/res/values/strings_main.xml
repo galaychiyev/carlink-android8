@@ -55,4 +55,13 @@
     <string name="night_schedule">By time</string>
     <string name="night_from">From</string>
     <string name="night_to">To</string>
+    <string name="main_empty_connect_phone">Connect your phone</string>
+    <string name="main_empty_connect_box">First plug the box into the head unit\'s USB</string>
+    <string name="main_empty_wireless">Wireless</string>
+    <string name="main_empty_wireless_hint">Pick this name in the phone\'s Bluetooth</string>
+    <string name="main_empty_usb_hint">Connect the phone to the box with a cable</string>
+    <string name="main_adapter_unstable">The box keeps disconnecting. Try another cable or USB port.</string>
+    <string name="autostart_title">Open automatically</string>
+    <string name="autostart_on_hint">When the head unit starts and when the box connects</string>
+    <string name="autostart_off_hint">The app opens only when you tap its icon</string>
 </resources>

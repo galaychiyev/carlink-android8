@@ -4,7 +4,9 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,19 +18,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.UsbOff
-import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.UsbOff
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -287,7 +293,9 @@ fun KnownDevicesList(
         }
     }
 
-    if (layout.devicesScrollHorizontally) {
+    if (pairedDevices.isEmpty() && fakes.devices.isEmpty() && !effectiveSession.isUsbPhoneConnected) {
+        EmptyDevicesPanel(session = effectiveSession, modifier = modifier.padding(contentPadding))
+    } else if (layout.devicesScrollHorizontally) {
         val minTileHeight = rememberDeviceTileMinHeight()
         val resolvedTileHeight =
             (tileHeight ?: minTileHeight).coerceIn(minTileHeight, maxOf(minTileHeight, DashboardDimens.TileMaxHeight))
@@ -530,7 +538,7 @@ private fun DeviceGlyph(
     when (item) {
         is KnownDeviceItem.Usb ->
             Icon(
-                imageVector = if (visual.connected) Icons.Default.Usb else Icons.Default.UsbOff,
+                imageVector = if (visual.connected) Icons.Rounded.Usb else Icons.Rounded.UsbOff,
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(size),
@@ -545,11 +553,95 @@ private fun DeviceGlyph(
 
         KnownDeviceItem.Empty ->
             Icon(
-                imageVector = Icons.Default.Wifi,
+                imageVector = Icons.Rounded.Wifi,
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(size),
             )
+    }
+}
+
+/** Shown instead of the cards while no phone is known: both ways to connect, as two plain rows. */
+@Composable
+private fun EmptyDevicesPanel(
+    session: SessionSnapshot,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+        Text(
+            text = stringResource(R.string.main_empty_connect_phone),
+            style = MaterialTheme.typography.titleLarge,
+            color = colorScheme.onSurface,
+        )
+        if (session.connectedBoxName == null) {
+            Text(
+                text = stringResource(R.string.main_empty_connect_box),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.tertiary,
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        ConnectionWay(
+            icon = Icons.Rounded.Wifi,
+            title = stringResource(R.string.main_empty_wireless),
+            hint = stringResource(R.string.main_empty_wireless_hint),
+            name = session.adapterName,
+        )
+        HorizontalDivider(
+            modifier = Modifier.padding(start = WayIconBadge + 16.dp),
+            color = colorScheme.outlineVariant,
+        )
+        ConnectionWay(
+            icon = Icons.Rounded.Usb,
+            title = "USB",
+            hint = stringResource(R.string.main_empty_usb_hint),
+            name = null,
+        )
+    }
+}
+
+private val WayIconBadge = 48.dp
+
+@Composable
+private fun ConnectionWay(
+    icon: ImageVector,
+    title: String,
+    hint: String,
+    name: String?,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(WayIconBadge).background(colorScheme.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.titleMedium, color = colorScheme.onSurface)
+            Text(text = hint, style = MaterialTheme.typography.bodyMedium, color = colorScheme.onSurfaceVariant)
+        }
+        if (name != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleLarge,
+                color = colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 180.dp),
+            )
+        }
     }
 }
 
@@ -574,7 +666,7 @@ private fun DeviceTile(
     val textColor =
         when {
             visual.connected -> Color.White
-            visual.dimmed -> colorScheme.onSurface.copy(alpha = 0.38f)
+            visual.dimmed -> colorScheme.onSurface.copy(alpha = 0.6f)
             else -> colorScheme.onSurface
         }
     val secondaryColor = if (visual.connected) Color.White.copy(alpha = 0.85f) else colorScheme.onSurfaceVariant
@@ -630,15 +722,13 @@ private fun DeviceTile(
                     onClick = onRemove,
                     enabled = enabled,
                     modifier = Modifier.heightIn(min = AutomotiveDimens.ButtonMinHeight),
-                    colors =
-                        ButtonDefaults.buttonColors(
-                            containerColor = colorScheme.error,
-                            contentColor = colorScheme.onError,
-                        ),
+                    shape = CarButtonStyle.shape,
+                    colors = CarButtonStyle.neutral(),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = Icons.Rounded.Delete,
                         contentDescription = null,
+                        tint = colorScheme.error,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -686,7 +776,7 @@ private fun DeviceRow(
     val textColor =
         when {
             visual.connected -> Color.White
-            visual.dimmed -> colorScheme.onSurface.copy(alpha = 0.38f)
+            visual.dimmed -> colorScheme.onSurface.copy(alpha = 0.6f)
             else -> colorScheme.onSurface
         }
     val secondaryColor = if (visual.connected) Color.White.copy(alpha = 0.85f) else colorScheme.onSurfaceVariant
@@ -723,12 +813,12 @@ private fun DeviceRow(
                     modifier = Modifier.size(RowRemoveButtonSize),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = colorScheme.errorContainer,
-                            contentColor = colorScheme.onErrorContainer,
+                            containerColor = colorScheme.surfaceContainerHighest,
+                            contentColor = colorScheme.error,
                         ),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = Icons.Rounded.Delete,
                         contentDescription = stringResource(R.string.main_remove_device_named, visual.title),
                         modifier = Modifier.size(24.dp),
                     )

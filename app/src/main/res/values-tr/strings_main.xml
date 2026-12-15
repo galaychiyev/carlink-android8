@@ -22,8 +22,8 @@
     <string name="main_back_to_settings">Ayarlara dön</string>
     <string name="main_configure">Yapılandır</string>
     <string name="main_configure_box">Adaptörü yapılandır</string>
-    <string name="main_disconnect_phone">Telefon bağlantısını kes</string>
-    <string name="main_disconnect_box">Adaptör bağlantısını kes</string>
+    <string name="main_disconnect_phone">Telefonu ayır</string>
+    <string name="main_disconnect_box">Adaptörü ayır</string>
     <string name="main_display_mode">Ekran Modu</string>
     <string name="main_configure_display_mode">Ekran modunu yapılandır</string>
     <string name="main_reset_decoder">Dekoderi sıfırla</string>
@@ -55,4 +55,13 @@
     <string name="night_schedule">Saate göre</string>
     <string name="night_from">Başlangıç</string>
     <string name="night_to">Bitiş</string>
+    <string name="main_empty_connect_phone">Telefonu bağlayın</string>
+    <string name="main_empty_connect_box">Önce adaptörü teybin USB\'sine takın</string>
+    <string name="main_empty_wireless">Kablosuz</string>
+    <string name="main_empty_wireless_hint">Telefonun Bluetooth listesinden bu adı seçin</string>
+    <string name="main_empty_usb_hint">Telefonu kabloyla adaptöre bağlayın</string>
+    <string name="main_adapter_unstable">Adaptör sık sık kopuyor. Kabloyu veya USB girişini değiştirin.</string>
+    <string name="autostart_title">Otomatik açılma</string>
+    <string name="autostart_on_hint">Teyp başlayınca ve adaptör bağlanınca</string>
+    <string name="autostart_off_hint">Yalnızca simgeye dokununca açılır</string>
 </resources>

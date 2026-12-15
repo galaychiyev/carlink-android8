@@ -5,10 +5,6 @@
     <string name="logs_save_to_file">Günlükleri dosyaya kaydet</string>
     <string name="logs_save_to_file_desc">Hata ayıklama için uygulama günlüklerini özel depolamada sakla</string>
     <string name="logs_log_level">Günlük Seviyesi</string>
-    <string name="logs_status">Durum</string>
-    <string name="logs_status_logging">Kayıt:</string>
-    <string name="logs_enabled">Açık</string>
-    <string name="logs_disabled">Kapalı</string>
     <string name="logs_status_log_files">Günlük dosyaları:</string>
     <string name="logs_total_size">Toplam boyut:</string>
     <string name="logs_current_file">Geçerli dosya:</string>
@@ -22,9 +18,6 @@
     <string name="logs_enable_anyway">Yine de Etkinleştir</string>
     <string name="logs_cancel">İptal</string>
     <string name="logs_delete_dialog_title">Günlük Dosyasını Sil</string>
-    <string name="logs_files_to_delete">Silinecek dosyalar:</string>
-    <string name="logs_one_file">1 dosya</string>
-    <string name="logs_permanent_deletion">Kalıcı Silme</string>
     <string name="logs_permanent_deletion_text">Bu dosya cihazınızdan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="logs_delete_file">Dosyayı Sil</string>
     <string name="logs_select_log_level">Günlük Seviyesi Seç</string>

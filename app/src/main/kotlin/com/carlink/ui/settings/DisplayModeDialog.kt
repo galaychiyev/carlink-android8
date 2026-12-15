@@ -2,9 +2,7 @@ package com.carlink.ui.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,11 +17,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.FullscreenExit
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.WebAsset
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.WebAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -146,25 +144,23 @@ internal fun DisplayModeDialog(
             modifier = Modifier.widthIn(max = dialogMaxWidth),
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(16.dp),
             ) {
                 // Header with icon and title
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Fullscreen,
+                        imageVector = Icons.Rounded.Fullscreen,
                         contentDescription = null,
                         tint = colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(24.dp),
                     )
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = stringResource(R.string.display_mode_title),
                         style =
-                            MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                            ),
+                            MaterialTheme.typography.titleLarge,
                     )
                 }
 
@@ -180,7 +176,7 @@ internal fun DisplayModeDialog(
                     color = colorScheme.onSurfaceVariant,
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Scrollable content area
                 Column(
@@ -195,7 +191,7 @@ internal fun DisplayModeDialog(
                     ConfigurationOptionCard(
                         title = stringResource(R.string.display_app_immersion),
                         description = stringResource(R.string.display_app_immersion_desc),
-                        icon = Icons.Default.Layers,
+                        icon = Icons.Rounded.Layers,
                     ) {
                         // Three mode buttons in a row
                         Row(
@@ -204,28 +200,28 @@ internal fun DisplayModeDialog(
                         ) {
                             DisplayModeButton(
                                 label = stringResource(DisplayMode.SYSTEM_UI_VISIBLE.labelRes),
-                                icon = Icons.Default.FullscreenExit,
+                                icon = Icons.Rounded.FullscreenExit,
                                 isSelected = selectedMode == DisplayMode.SYSTEM_UI_VISIBLE,
                                 onClick = { selectedMode = DisplayMode.SYSTEM_UI_VISIBLE },
                                 modifier = Modifier.weight(1f),
                             )
                             DisplayModeButton(
                                 label = stringResource(DisplayMode.STATUS_BAR_HIDDEN.labelRes),
-                                icon = Icons.Default.Layers,
+                                icon = Icons.Rounded.Layers,
                                 isSelected = selectedMode == DisplayMode.STATUS_BAR_HIDDEN,
                                 onClick = { selectedMode = DisplayMode.STATUS_BAR_HIDDEN },
                                 modifier = Modifier.weight(1f),
                             )
                             DisplayModeButton(
                                 label = stringResource(DisplayMode.NAV_BAR_HIDDEN.labelRes),
-                                icon = Icons.Default.WebAsset,
+                                icon = Icons.Rounded.WebAsset,
                                 isSelected = selectedMode == DisplayMode.NAV_BAR_HIDDEN,
                                 onClick = { selectedMode = DisplayMode.NAV_BAR_HIDDEN },
                                 modifier = Modifier.weight(1f),
                             )
                             DisplayModeButton(
                                 label = stringResource(DisplayMode.FULLSCREEN_IMMERSIVE.labelRes),
-                                icon = Icons.Default.Fullscreen,
+                                icon = Icons.Rounded.Fullscreen,
                                 isSelected = selectedMode == DisplayMode.FULLSCREEN_IMMERSIVE,
                                 onClick = { selectedMode = DisplayMode.FULLSCREEN_IMMERSIVE },
                                 modifier = Modifier.weight(1f),
@@ -237,12 +233,12 @@ internal fun DisplayModeDialog(
                         Text(
                             text = stringResource(selectedMode.descriptionRes),
                             style = MaterialTheme.typography.bodySmall,
-                            color = colorScheme.primary,
+                            color = colorScheme.onSurfaceVariant,
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Footer with action buttons
                 Row(
@@ -265,12 +261,14 @@ internal fun DisplayModeDialog(
                     // is an in-place session reinit (MainActivity.reinitializeForDisplayMode),
                     // NOT a process restart. Label preserved for user familiarity.
                     Button(
+                        shape = CarButtonStyle.shape,
+                        colors = CarButtonStyle.primary(),
                         onClick = { onApplyAndRestart(selectedMode) },
                         modifier = Modifier.weight(1.5f),
                         enabled = hasChanges,
                     ) {
                         Icon(
-                            imageVector = Icons.Default.RestartAlt,
+                            imageVector = Icons.Rounded.RestartAlt,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
@@ -356,16 +354,8 @@ private fun DisplayModeButton(
         targetValue = if (isSelected) colorScheme.primaryContainer else colorScheme.surfaceContainer,
         label = "backgroundColor",
     )
-    val borderWidth by animateDpAsState(
-        targetValue = if (isSelected) 2.dp else 1.dp,
-        label = "borderWidth",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.outline,
-        label = "borderColor",
-    )
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) colorScheme.primary else colorScheme.onSurfaceVariant,
+        targetValue = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
         label = "contentColor",
     )
     val iconScale by animateFloatAsState(
@@ -378,11 +368,6 @@ private fun DisplayModeButton(
         modifier = modifier.height(AutomotiveDimens.ButtonMinHeight),
         shape = MaterialTheme.shapes.medium,
         color = backgroundColor,
-        border =
-            BorderStroke(
-                width = borderWidth,
-                color = borderColor,
-            ),
     ) {
         Column(
             modifier =

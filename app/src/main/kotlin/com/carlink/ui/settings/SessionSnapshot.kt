@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.carlink.CarlinkManager
 import com.carlink.protocol.PhoneType
+import com.carlink.usb.UsbStability
 import kotlinx.coroutines.delay
 
 /**
@@ -28,6 +29,8 @@ data class SessionSnapshot(
     val adapterName: String,
     /** Connected dongle name (productType/firmware or USB product), null when no box. */
     val connectedBoxName: String?,
+    /** The box keeps dropping off USB (weak cable, port or power). */
+    val adapterUnstable: Boolean = false,
 ) {
     val isAdapterConnected: Boolean
         get() = state != CarlinkManager.State.DISCONNECTED
@@ -57,6 +60,7 @@ data class SessionSnapshot(
                 statusText = manager.statusText,
                 adapterName = manager.adapterName,
                 connectedBoxName = manager.connectedBoxName,
+                adapterUnstable = UsbStability.isUnstable,
             )
     }
 }
