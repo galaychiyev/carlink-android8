@@ -26,8 +26,8 @@ android {
         targetSdk = 36
         // Fork versioning: versionName is our own (1.0.0). versionCode keeps counting up from
         // upstream's 161 so this build installs as an update over earlier builds on the device.
-        versionCode = 164
-        versionName = "1.2.0"
+        versionCode = 165
+        versionName = "1.2.1"
 
         // Date of the last commit, shown in the About window (stable for a given commit).
         val versionDate =

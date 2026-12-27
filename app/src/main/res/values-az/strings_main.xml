@@ -61,6 +61,8 @@
     <string name="main_empty_wireless_hint">Telefonun Bluetooth siyahısından bu adı seçin</string>
     <string name="main_empty_usb_hint">Telefonu kabellə adapterə qoşun</string>
     <string name="main_adapter_unstable">Adapter tez-tez qopur. Kabeli və ya USB portu dəyişin.</string>
+    <string name="main_adapter_temp">Adapter: %1$d°C</string>
+    <string name="main_adapter_temp_peak">Adapter: %1$d°C (ən yüksək %2$d°C)</string>
     <string name="autostart_title">Avtomatik açılma</string>
     <string name="autostart_on_hint">Maqnitafon başlayanda və adapter qoşulanda</string>
     <string name="autostart_off_hint">Yalnız ikona toxunanda açılır</string>

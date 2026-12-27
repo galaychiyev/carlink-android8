@@ -173,6 +173,19 @@ class CarlinkManager(
         private set
 
     /**
+     * Last adapter CPU temperature (°C) the box reported, or null if never reported this run.
+     * The box sends it with each phone-identified message (i.e. on every connect/reconnect),
+     * so it refreshes right after a drop — useful for telling a thermal drop from a cable one.
+     * Kept across a disconnect so the dashboard can show the temperature at the last drop.
+     */
+    @Volatile var adapterCpuTemp: Int? = null
+        private set
+
+    /** Highest adapter CPU temperature (°C) seen this run, or null if never reported. */
+    @Volatile var adapterPeakTemp: Int? = null
+        private set
+
+    /**
      * Latest user-facing phase string handed to [setStatus] ("Searching for box...",
      * "Streaming", "Reconnecting (2/5)...", ...). A pollable mirror of
      * [Callback.onStatusTextChanged] for observers that cannot own the single-slot [callback]
@@ -968,6 +981,11 @@ class CarlinkManager(
 
     @Suppress("CyclomaticComplexMethod", "LongMethod")
     private suspend fun startSession() {
+        // Note: adapterCpuTemp / adapterPeakTemp are deliberately NOT reset here. A reconnect
+        // after a drop calls startSession() again, and we want the temperature from just before
+        // the drop to stay on the dashboard through the reconnect window, so the user can see how
+        // hot the box was when it dropped. The values live on the manager instance, so a full app
+        // restart (new instance) starts them null anyway; peak is thus peak-over-the-drive.
         // Guard: Ensure H264Renderer is initialized before starting connection
         // This prevents video data from being discarded when app starts via MediaBrowserService
         // before MainActivity/Surface is ready
@@ -2327,6 +2345,10 @@ class CarlinkManager(
                     val osVersion = message.json.optString("MDOSVersion", "").ifEmpty { null }
                     val linkVersion = message.json.optString("MDLinkVersion", "").ifEmpty { null }
                     val cpuTemp = message.json.optInt("cpuTemp", -1).takeIf { it >= 0 }
+                    if (cpuTemp != null) {
+                        adapterCpuTemp = cpuTemp
+                        adapterPeakTemp = maxOf(adapterPeakTemp ?: cpuTemp, cpuTemp)
+                    }
                     logInfo(
                         "[DEVICE] Phone identified: model=$phoneModel, bt=$btMac" +
                             (if (linkType != null) ", link=$linkType" else "") +

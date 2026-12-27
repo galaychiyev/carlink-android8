@@ -46,4 +46,12 @@
     <string name="logs_export_all">Bütün logları flaşkaya / qovluğa yaz</string>
     <string name="logs_export_all_done">%1$d log faylı yazıldı</string>
     <string name="logs_export_all_empty">Hələ log yoxdur.</string>
+    <string name="logs_wifi_title">Logları Wi-Fi ilə ver</string>
+    <string name="logs_wifi_serve">Wi-Fi ilə ver</string>
+    <string name="logs_wifi_serve_desc">Aşağıdakı ünvanı eyni Wi-Fi-da olan telefon və ya kompüterdə açın, logları endirin və ya paylaşın. Flash kart və ya internet lazım deyil.</string>
+    <string name="logs_wifi_address">Telefonda açın: %1$s</string>
+    <string name="logs_wifi_no_network">Wi-Fi bağlantısı yoxdur. Əvvəlcə maqnitafonu bir Wi-Fi şəbəkəsinə (və ya telefon hotspotuna) qoşun.</string>
+    <string name="logs_wifi_password">Şifrə: %1$s</string>
+    <string name="logs_wifi_password_hint">Şifrəni dəyişmək üçün toxunun</string>
+    <string name="logs_wifi_password_dialog_title">Server şifrəsi</string>
 </resources>

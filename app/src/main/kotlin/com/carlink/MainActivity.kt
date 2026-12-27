@@ -235,6 +235,8 @@ class MainActivity : ComponentActivity() {
 
         // Initialize logging
         initializeLogging()
+        // Bring the Wi-Fi log server back up if the user left it switched on.
+        com.carlink.logserver.LogServer.startIfEnabled(this)
         com.carlink.platform.CameraInUse.watch(this)
 
         // Apply cluster service component state before Templates Host discovers it

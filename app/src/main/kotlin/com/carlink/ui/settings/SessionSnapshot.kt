@@ -31,6 +31,10 @@ data class SessionSnapshot(
     val connectedBoxName: String?,
     /** The box keeps dropping off USB (weak cable, port or power). */
     val adapterUnstable: Boolean = false,
+    /** Last adapter CPU temperature (°C) reported this run, or null if none yet. */
+    val adapterCpuTemp: Int? = null,
+    /** Highest adapter CPU temperature (°C) seen this run, or null if none yet. */
+    val adapterPeakTemp: Int? = null,
 ) {
     val isAdapterConnected: Boolean
         get() = state != CarlinkManager.State.DISCONNECTED
@@ -61,6 +65,8 @@ data class SessionSnapshot(
                 adapterName = manager.adapterName,
                 connectedBoxName = manager.connectedBoxName,
                 adapterUnstable = UsbStability.isUnstable,
+                adapterCpuTemp = manager.adapterCpuTemp,
+                adapterPeakTemp = manager.adapterPeakTemp,
             )
     }
 }

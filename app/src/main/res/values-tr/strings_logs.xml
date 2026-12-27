@@ -46,4 +46,12 @@
     <string name="logs_export_all">Tüm günlükleri USB / klasöre aktar</string>
     <string name="logs_export_all_done">%1$d günlük dosyası kaydedildi</string>
     <string name="logs_export_all_empty">Henüz günlük yok.</string>
+    <string name="logs_wifi_title">Günlükleri Wi-Fi ile paylaş</string>
+    <string name="logs_wifi_serve">Wi-Fi ile paylaş</string>
+    <string name="logs_wifi_serve_desc">Aşağıdaki adresi aynı Wi-Fi ağındaki bir telefon veya bilgisayarda açarak günlükleri indirin ya da paylaşın. Flash bellek veya internet gerekmez.</string>
+    <string name="logs_wifi_address">Telefonunuzda açın: %1$s</string>
+    <string name="logs_wifi_no_network">Wi-Fi bağlantısı yok. Önce head unit cihazını bir Wi-Fi ağına (veya telefon hotspotuna) bağlayın.</string>
+    <string name="logs_wifi_password">Şifre: %1$s</string>
+    <string name="logs_wifi_password_hint">Şifreyi değiştirmek için dokunun</string>
+    <string name="logs_wifi_password_dialog_title">Sunucu şifresi</string>
 </resources>

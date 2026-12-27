@@ -39,8 +39,10 @@ import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -71,6 +73,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlink.R
 import com.carlink.logging.FileExportService
+import com.carlink.logserver.LogServer
 import com.carlink.logging.FileLogManager
 import com.carlink.logging.LogPreset
 import com.carlink.logging.LoggingPreferences
@@ -119,6 +122,11 @@ internal fun LogsTabContent(
 
     var pendingExportFile by remember { mutableStateOf<File?>(null) }
     var isExporting by remember { mutableStateOf(false) }
+
+    // Wi-Fi log server (serve logs to a phone/PC on the same network, no USB stick needed).
+    var logServerOn by remember { mutableStateOf(LogServer.isRunning) }
+    var logServerPassword by remember { mutableStateOf(LogServer.getPassword(context)) }
+    var showLogServerPasswordDialog by remember { mutableStateOf(false) }
 
     val createDocumentLauncher =
         rememberLauncherForActivityResult(
@@ -245,6 +253,18 @@ internal fun LogsTabContent(
     var viewerSource by remember { mutableStateOf<LogViewerSource?>(null) }
     viewerSource?.let { src ->
         LogViewerDialog(source = src, onBack = { viewerSource = null })
+    }
+
+    if (showLogServerPasswordDialog) {
+        LogServerPasswordDialog(
+            current = logServerPassword,
+            onDismiss = { showLogServerPasswordDialog = false },
+            onSave = { pw ->
+                LogServer.setPassword(context, pw)
+                logServerPassword = LogServer.getPassword(context)
+                showLogServerPasswordDialog = false
+            },
+        )
     }
 
     if (fileLogManager == null) {
@@ -406,6 +426,81 @@ internal fun LogsTabContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+
+            // Wi-Fi log server: hand the logs to a phone/PC on the same network (no USB stick).
+            LoggingControlCard(
+                title = stringResource(R.string.logs_wifi_title),
+                icon = Icons.Rounded.Wifi,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.logs_wifi_serve),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = stringResource(R.string.logs_wifi_serve_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Switch(
+                        checked = logServerOn,
+                        onCheckedChange = { on ->
+                            if (on) LogServer.start(context) else LogServer.stop(context)
+                            logServerOn = LogServer.isRunning
+                        },
+                    )
+                }
+
+                if (logServerOn) {
+                    val url = LogServer.url(context)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text =
+                            if (url != null) {
+                                stringResource(R.string.logs_wifi_address, url)
+                            } else {
+                                stringResource(R.string.logs_wifi_no_network)
+                            },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colorScheme.primary,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Surface(
+                        onClick = { showLogServerPasswordDialog = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small,
+                        color = colorScheme.surfaceContainerHighest,
+                    ) {
+                        Row(
+                            modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.logs_wifi_password, logServerPassword),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = stringResource(R.string.logs_wifi_password_hint),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = null,
+                                tint = colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -1008,4 +1103,36 @@ private fun formatBytes(bytes: Long): String =
 private fun formatFileSize(bytes: Long): String {
     val kb = bytes / 1024.0
     return "${String.format(Locale.US, "%.1f", kb)} KB"
+}
+
+/** Small dialog to view and change the Wi-Fi log server password. */
+@Composable
+private fun LogServerPasswordDialog(
+    current: String,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    var text by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.logs_wifi_password_dialog_title)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            Button(onClick = { onSave(text) }) {
+                Text(text = stringResource(R.string.main_ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.main_cancel))
+            }
+        },
+    )
 }

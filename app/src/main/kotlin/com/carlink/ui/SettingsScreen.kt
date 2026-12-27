@@ -1002,6 +1002,30 @@ private fun DashboardHeader(
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
+        session.adapterCpuTemp?.let { temp ->
+            val peak = session.adapterPeakTemp ?: temp
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(12.dp)
+                            .background(adapterTempColor(temp), CircleShape),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text =
+                        if (peak > temp) {
+                            stringResource(R.string.main_adapter_temp_peak, temp, peak)
+                        } else {
+                            stringResource(R.string.main_adapter_temp, temp)
+                        },
+                    textAlign = textAlign,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (session.adapterUnstable) {
             Spacer(modifier = Modifier.height(4.dp))
             Row(
@@ -1039,6 +1063,17 @@ private fun DashboardHeader(
         }
     }
 }
+
+/**
+ * Dot color for the adapter temperature. The firmware starts throttling the CPU at 75°C, so
+ * green below 60, amber 60–74 (warm, watch it), red 75+ (throttling range — likely too hot).
+ */
+private fun adapterTempColor(temp: Int): Color =
+    when {
+        temp >= 75 -> Color(0xFFEF5350)
+        temp >= 60 -> Color(0xFFFFCA28)
+        else -> Color(0xFF66BB6A)
+    }
 
 /** Status dot color for the dashboard header. */
 private fun statusDotColor(state: CarlinkManager.State): Color =
